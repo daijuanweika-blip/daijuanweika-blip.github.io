@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="宽基指数实时估值看板，查看沪深300、标普500、纳指100、上证50等主要指数的市盈率、市净率、股息率与历史估值分位。">
+<title>宽基指数估值看板 · 实时估值一览</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* 宽基指数估值看板 · 专业金融语义设计规范
+   参考：TradingView 经典暗色工作台、hi-stock 交易席双主题规范、百度股市通改版复盘、
+   financial-ui-patterns 语义色板。颜色只表达信号，不做装饰；1px 细线与明度差建立层级。 */
+
+:root {
+  /* 浅色 · 日间纸面（默认） */
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-hover: #fafbfc;
+  --inset: #f7f8fa;
+  --border: #e4e7ec;
+  --border-strong: #cfd5de;
+  --text: #161b22;
+  --text-2: #525c6b;
+  --text-3: #657082;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, .08);
+  --up: #c63628;
+  --down: #1a7f52;
+  --low: #1a7f52;
+  --mid-low: #17827e;
+  --fair: #2563eb;
+  --mid-high: #b4690e;
+  --high: #c63628;
+  --warn-bg: #fdf7ea;
+  --warn-line: #ead9b7;
+  --warn-text: #7a5410;
+  --tag-low-bg: #eaf5ef;
+  --tag-midlow-bg: #e8f4f3;
+  --tag-fair-bg: #eaf1fc;
+  --tag-midhigh-bg: #fdf3e4;
+  --tag-high-bg: #fbeceb;
+  --pe-bar: #4b7fd7;
+  --pb-bar: #8290ad;
+  --cape-bar: #c08a45;
+  --tick: rgba(22, 27, 34, .30);
+  --focus: rgba(37, 99, 235, .22);
+}
+
+[data-theme="dark"] {
+  /* 深色 · 克制交易席（蓝黑底、细线分隔、单一操作蓝） */
+  --bg: #0e1116;
+  --surface: #151a21;
+  --surface-hover: #1a2028;
+  --inset: #10141a;
+  --border: #252c36;
+  --border-strong: #38414f;
+  --text: #e8ecf2;
+  --text-2: #a3adbb;
+  --text-3: #8e99a8;
+  --accent: #5b96f5;
+  --accent-soft: rgba(91, 150, 245, .12);
+  --up: #e5685d;
+  --down: #3bb98a;
+  --low: #3bb98a;
+  --mid-low: #3ab5b0;
+  --fair: #6ea8fe;
+  --mid-high: #dfa548;
+  --high: #e87772;
+  --warn-bg: #1d1a14;
+  --warn-line: #493d26;
+  --warn-text: #dfbb7a;
+  --tag-low-bg: rgba(59, 185, 138, .14);
+  --tag-midlow-bg: rgba(58, 181, 176, .14);
+  --tag-fair-bg: rgba(110, 168, 254, .14);
+  --tag-midhigh-bg: rgba(223, 165, 72, .14);
+  --tag-high-bg: rgba(232, 119, 114, .14);
+  --pe-bar: #5b8fd8;
+  --pb-bar: #7c8aa6;
+  --cape-bar: #c29055;
+  --tick: rgba(232, 236, 242, .28);
+  --focus: rgba(91, 150, 245, .28);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  padding: 0 0 40px;
+}
+.app { max-width: 1360px; margin: 0 auto; padding: 0 28px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.empty-state { grid-column: 1 / -1; text-align: center; padding: 52px 20px; color: var(--text-3); }
+dl { margin: 0; }
+.overview dd, .metric-grid dd { margin-inline-start: 0; }
+.num, .overview-value, .quote-price, .quote-change, .metric-value, .metric-side-value,
+.mg-value, .pct-head strong, .combo-row strong, .cape-head strong, .code-tag, .cs-code,
+.cs-num, .countdown, .quote-time, .card-footer, .cs-date {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 风险与时点提示（结构化、低饱和） ---------- */
+.disclaimer {
+  margin: 0 0 16px; padding: 10px 14px;
+  background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px;
+  color: var(--warn-text); font-size: 12px; line-height: 1.6;
+}
+.dl-row { display: flex; align-items: baseline; gap: 10px; }
+.dl-row + .dl-row { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--warn-line); }
+.dl-tag {
+  flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+  padding: 1px 6px; border-radius: 4px; border: 1px solid var(--warn-line);
+}
+.disclaimer strong { font-weight: 700; }
+
+/* ---------- 顶部状态条 ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 22px 0 18px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border); margin-bottom: 16px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 8px; flex: none;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-mark svg { width: 20px; height: 20px; }
+.brand-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -.2px; line-height: 1.3; }
+.brand-text p { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.live-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 10px; border-radius: 6px;
+  background: var(--tag-low-bg); color: var(--low);
+  font-size: 11.5px; font-weight: 600; border: 1px solid transparent;
+}
+.live-badge.error { background: var(--tag-high-bg); color: var(--high); }
+.live-badge.loading { background: var(--tag-midhigh-bg); color: var(--mid-high); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.countdown { font-size: 11.5px; color: var(--text-3); min-width: 70px; text-align: right; }
+.refresh-btn, .theme-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 11px; border-radius: 6px;
+  border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--text-2); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.theme-btn { width: 32px; padding: 0; }
+.theme-btn svg { width: 15px; height: 15px; }
+[data-theme="dark"] .icon-sun, :root:not([data-theme="dark"]) .icon-moon { display: none; }
+.refresh-btn svg { width: 14px; height: 14px; }
+.refresh-btn:hover, .theme-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--accent); }
+.refresh-btn:focus-visible, .theme-btn:focus-visible, .tab:focus-visible, .cs-btn:focus-visible,
+input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.refresh-btn.spinning svg { animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- 概览统计条：一体细线分隔，非独立装饰卡 ---------- */
+.overview {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  margin-bottom: 18px; overflow: hidden;
+}
+.overview-item {
+  padding: 14px 18px; position: relative;
+  animation: fadeIn .24s both;
+}
+.overview-item + .overview-item { border-left: 1px solid var(--border); }
+.overview-label { font-size: 11px; color: var(--text-3); font-weight: 500; }
+.overview-value {
+  font-size: 24px; font-weight: 700; letter-spacing: -.5px; margin: 4px 0 2px; line-height: 1.2;
+}
+.overview-value.low { color: var(--low); }
+.overview-value.high { color: var(--high); }
+.overview-sub { font-size: 10.5px; color: var(--text-3); }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 工具栏：单一操作色 ---------- */
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.tabs {
+  display: flex; gap: 2px; padding: 3px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+}
+.tab {
+  border: 0; background: transparent; color: var(--text-2);
+  padding: 6px 14px; border-radius: 5px; font-size: 12.5px; font-weight: 600;
+  white-space: nowrap; flex: none; cursor: pointer; transition: background .15s, color .15s;
+}
+.tab:hover { color: var(--text); background: var(--inset); }
+.tab.active { background: var(--accent); color: #fff; }
+.toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-box {
+  display: flex; align-items: center; gap: 7px; background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 10px;
+  height: 34px; transition: border-color .15s;
+}
+.search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
+.search-box svg { width: 14px; height: 14px; color: var(--text-3); flex: none; }
+.search-box input { border: 0; outline: 0; background: transparent; font-size: 12.5px; width: 175px; color: var(--text); }
+.search-box input::placeholder { color: var(--text-3); }
+.sort-box { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-3); }
+.sort-box select {
+  height: 34px; padding: 0 28px 0 10px; border-radius: 6px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  font-size: 12.5px; cursor: pointer; outline: 0; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23788292' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center;
+}
+.sort-box select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
+.sort-box select option { background: var(--surface); color: var(--text); }
+
+/* ---------- 指数卡片：细线 + 紧凑排版，无阴影/渐变 ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(306px, 1fr)); gap: 12px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 17px; position: relative; overflow: hidden;
+  animation: fadeIn .24s both; animation-delay: var(--delay, 0ms);
+  transition: border-color .15s, background .15s;
+}
+.card:hover { border-color: var(--border-strong); }
+.card:focus-within { border-color: var(--accent); }
+/* 数据更新时的极轻底闪（80ms 级别，不做发光） */
+.quote-price.flash-up   { animation: tickUp .35s ease-out; }
+.quote-price.flash-down { animation: tickDown .35s ease-out; }
+@keyframes tickUp   { 0% { background: var(--tag-low-bg); } 100% { background: transparent; } }
+@keyframes tickDown { 0% { background: var(--tag-high-bg); } 100% { background: transparent; } }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card-name { font-size: 15px; font-weight: 700; letter-spacing: -.1px; }
+.card-meta { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+.group-tag {
+  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+  background: var(--inset); color: var(--text-2); border: 1px solid var(--border);
+}
+.group-tag.us, .group-tag.hk, .group-tag.jp { background: var(--inset); color: var(--text-2); }
+.code-tag { font-size: 10.5px; color: var(--text-3); }
+.eva-tag {
+  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 5px; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.eva-tag.s-low     { background: var(--tag-low-bg); color: var(--low); }
+.eva-tag.s-midlow  { background: var(--tag-midlow-bg); color: var(--mid-low); }
+.eva-tag.s-fair    { background: var(--tag-fair-bg); color: var(--fair); }
+.eva-tag.s-midhigh { background: var(--tag-midhigh-bg); color: var(--mid-high); }
+.eva-tag.s-high    { background: var(--tag-high-bg); color: var(--high); }
+.qual-box { background: var(--inset); border: 1px dashed var(--border-strong); border-radius: 6px; padding: 9px 11px; margin: 10px 0 8px; }
+.qual-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text-3); }
+.qual-head strong { font-size: 12px; color: var(--text-2); }
+.qual-detail { margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--text-2); }
+.qual-basis { margin: 6px 0 0; font-size: 11px; line-height: 1.6; color: var(--text-2); }
+.qual-note { margin: 5px 0 0; font-size: 11px; line-height: 1.6; color: var(--mid-high); }
+
+/* 现价保持中性色，仅涨跌用语义色 + ▲▼ +/- 双编码 */
+.quote-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 14px 0 2px; }
+.quote-price { font-size: 26px; font-weight: 700; letter-spacing: -.6px; line-height: 1.2; border-radius: 3px; }
+.quote-change { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.quote-change.up { color: var(--up); }
+.quote-change.down { color: var(--down); }
+.quote-change.flat { color: var(--text-3); }
+.quote-change .arrow { font-size: 10px; }
+.quote-time { font-size: 10.5px; color: var(--text-3); margin-bottom: 12px; }
+
+.metric-main {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 10px 12px; background: var(--inset); border: 1px solid var(--border);
+  border-radius: 6px; margin-bottom: 12px;
+}
+.metric-label { font-size: 11px; color: var(--text-3); }
+.metric-value { font-size: 22px; font-weight: 700; letter-spacing: -.4px; line-height: 1.2; }
+.metric-side { text-align: right; }
+.metric-side-value { font-size: 15px; font-weight: 700; }
+
+/* 分位条：40% / 60% 阈值刻度与筛选口径一致 */
+.pct-row { margin-bottom: 9px; }
+.pct-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-2); margin-bottom: 5px; }
+.pct-head strong { font-weight: 700; }
+.pct-track {
+  height: 7px; border-radius: 4px; background: var(--inset);
+  border: 1px solid var(--border); overflow: hidden; position: relative;
+}
+.pct-track::before, .pct-track::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 1px;
+  background: var(--tick); z-index: 2; pointer-events: none;
+}
+.pct-track::before { left: 40%; }
+.pct-track::after  { left: 60%; }
+.pct-fill {
+  height: 100%; width: 0; border-radius: 3px;
+  transition: width .45s cubic-bezier(.2,.8,.2,1);
+}
+.pct-fill.pe { background: var(--pe-bar); }
+.pct-fill.pb { background: var(--pb-bar); }
+.pct-ticks { display: none; }
+.pct-scale {
+  position: relative; height: 15px; font-size: 10px; color: var(--text-3);
+  margin-top: 5px; margin-bottom: 10px;
+}
+.pct-scale span { position: absolute; top: 0; white-space: nowrap; }
+.pct-scale .s0 { left: 0; }
+.pct-scale .s40 { left: 40%; transform: translateX(-100%); padding-right: 4px; }
+.pct-scale .s60 { left: 60%; padding-left: 4px; }
+.pct-scale .s100 { right: 0; }
+.combo-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 10px; padding: 8px 11px; border-radius: 6px;
+  background: var(--inset); border: 1px solid var(--border);
+  font-size: 11.5px; color: var(--text-2);
+}
+.combo-row strong { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.t-none    { color: var(--text-3); }
+.t-low     { color: var(--low); }
+.t-midlow  { color: var(--mid-low); }
+.t-fair    { color: var(--fair); }
+.t-midhigh { color: var(--mid-high); }
+.t-high    { color: var(--high); }
+
+.warn-tag {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  background: var(--tag-midhigh-bg); color: var(--mid-high); cursor: help; white-space: nowrap;
+}
+.cape-box {
+  margin-top: 10px; padding: 9px 11px; border-radius: 6px;
+  background: var(--inset); border: 1px solid var(--border);
+}
+.cape-head { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+.cape-head strong { font-size: 13px; font-weight: 700; }
+.cape-help { cursor: help; color: var(--text-3); }
+.cape-track { height: 5px; border-radius: 3px; background: var(--border); overflow: hidden; margin-top: 6px; }
+.cape-fill { height: 100%; border-radius: 3px; background: var(--cape-bar); width: 0; transition: width .45s cubic-bezier(.2,.8,.2,1); }
+.cape-detail { font-size: 10.5px; color: var(--text-3); margin-top: 6px; }
+.cape-warn { font-size: 10.5px; color: var(--text-3); margin-top: 3px; }
+.cape-box-cn .cape-fill { background: var(--pe-bar); }
+
+.metric-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  padding-top: 11px; margin-top: 12px; border-top: 1px solid var(--border);
+}
+.mg-item { text-align: center; }
+.mg-label { font-size: 10.5px; color: var(--text-3); margin-bottom: 2px; white-space: nowrap; }
+.mg-label span { cursor: help; }
+.mg-value { font-size: 13px; font-weight: 700; }
+.card-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--border);
+  font-size: 10.5px; color: var(--text-3);
+}
+.card-footer .stale { color: var(--mid-high); }
+
+/* ---------- 页脚 ---------- */
+.footer { margin-top: 24px; padding: 14px 0 0; border-top: 1px solid var(--border); color: var(--text-3); font-size: 11px; }
+.footer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.footer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--down); }
+.sep { color: var(--border-strong); }
+.footer-note { margin-top: 7px; font-size: 10.5px; line-height: 1.7; }
+
+/* ---------- 标普500 买入通道 ---------- */
+.channel-strip {
+  margin-top: 18px; padding: 14px 17px 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.cs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cs-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cs-title h2 { font-size: 14px; font-weight: 700; }
+.cs-date { font-size: 11px; color: var(--text-3); }
+.cs-switch { display: flex; gap: 2px; padding: 2px; background: var(--inset); border: 1px solid var(--border); border-radius: 6px; }
+.cs-btn {
+  border: 0; background: transparent; color: var(--text-2); padding: 5px 12px;
+  border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.cs-btn:hover { color: var(--text); }
+.cs-btn.active { background: var(--accent); color: #fff; }
+.cs-line { margin: 9px 0 4px; font-size: 12px; color: var(--text-2); }
+.cs-panel { margin-top: 2px; animation: fadeIn .18s both; }
+.cs-panel[hidden] { display: none !important; }
+.cs-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cs-table th {
+  text-align: left; font-size: 10.5px; font-weight: 600; color: var(--text-3);
+  padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.cs-table th:last-child, .cs-table td:last-child { text-align: right; width: 96px; }
+.cs-table td { font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.cs-table tbody tr:hover td { background: var(--surface-hover); }
+.cs-table tr:last-child td { border-bottom: 0; }
+.cs-name { font-weight: 600; }
+.cs-code { font-size: 10.5px; color: var(--text-3); margin-left: 6px; }
+.cs-num { font-weight: 700; }
+.cs-num.warn { color: var(--high); }
+.cs-num.ok { color: var(--low); }
+.cs-num.muted { color: var(--text-3); font-weight: 600; font-size: 11.5px; }
+.cs-foot { margin-top: 8px; font-size: 11px; color: var(--text-2); }
+.cs-details { margin-top: 6px; font-size: 10.5px; color: var(--text-3); }
+.cs-details summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.cs-details ul { margin: 6px 0 0 18px; line-height: 1.65; }
+.cs-details a { color: var(--accent); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1000px) {
+  .overview { grid-template-columns: repeat(3, 1fr); }
+  .overview-item:nth-child(4) { border-left: 0; border-top: 1px solid var(--border); }
+  .overview-item:nth-child(5) { border-top: 1px solid var(--border); }
+}
+@media (max-width: 700px) {
+  .app { padding: 0 14px; }
+  .topbar { padding: 16px 0 14px; }
+  .brand-text h1 { font-size: 16.5px; }
+  .overview { grid-template-columns: repeat(2, 1fr); }
+  .overview-item { padding: 11px 13px; }
+  .overview-item:nth-child(odd) { border-left: 0; }
+  .overview-item:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .overview-item:nth-child(4) { border-left: 1px solid var(--border); }
+  .overview-value { font-size: 21px; }
+  .dl-row { align-items: flex-start; }
+  .toolbar { gap: 10px; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { padding: 7px 13px; }
+  .toolbar-right { width: 100%; }
+  .search-box { flex: 1; min-width: 0; }
+  .search-box input { width: 100%; min-width: 0; }
+  .sort-box { flex: none; }
+  .grid { grid-template-columns: 1fr; }
+  .card { padding: 14px 15px; }
+  .channel-strip { padding: 12px 13px 10px; }
+  .cs-switch { width: 100%; }
+  .cs-btn { flex: 1; }
+  .cs-table th:last-child, .cs-table td:last-child { width: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M3 3v18h18"></path>
+          <path d="m7 15 4-4 3 3 5-6"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>宽基指数估值看板</h1>
+        <p>主要宽基指数 · 实时行情与估值分位</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="live-badge" id="liveBadge" role="status">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="liveText">连接中</span>
+      </div>
+      <div class="countdown" id="countdown" aria-hidden="true">--s 后刷新</div>
+      <button class="refresh-btn" id="refreshBtn" title="立即刷新">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path>
+        </svg>
+        <span>刷新</span>
+      </button>
+      <button class="theme-btn" id="themeBtn" type="button" title="切换浅色 / 深色主题" aria-label="切换浅色或深色主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="disclaimer" role="note">
+    <div class="dl-row"><span class="dl-tag">风险提示</span><span>本页数据仅供参考，不构成任何投资建议；估值分位仅反映历史统计位置，不预测未来涨跌。</span></div>
+    <div class="dl-row dl-lag"><span class="dl-tag">时点错位</span><span>上方点位是<strong>实时行情</strong>，估值分位是<strong>周更快照</strong>（以各卡片「数据日」为准），两者不同步。本周价格跌回来、分位仍挂在上周高位是正常现象——<strong>分位只用来看周级贵贱（晚一周不改大方向），不要拿它做当天买卖或止盈信号</strong>。</span></div>
+  </div>
+
+  <main>
+    <section class="overview-section" aria-labelledby="overview-title">
+      <h2 id="overview-title" class="sr-only">市场概览</h2>
+      <dl class="overview" id="overview">
+        <div class="overview-item">
+          <dt class="overview-label">追踪指数</dt>
+          <dd class="overview-value" id="statCount">--</dd>
+          <dd class="overview-sub">覆盖 A股 / 美股 / 港股 / 日本</dd>
+        </div>
+        <div class="overview-item">
+          <dt class="overview-label">低估指数</dt>
+          <dd class="overview-value low" id="statLow">--</dd>
+          <dd class="overview-sub">综合分位 &lt; 40%</dd>
+        </div>
+        <div class="overview-item">
+          <dt class="overview-label">高估指数</dt>
+          <dd class="overview-value high" id="statHigh">--</dd>
+          <dd class="overview-sub">综合分位 ≥ 60%</dd>
+        </div>
+        <div class="overview-item">
+          <dt class="overview-label">平均 PE</dt>
+          <dd class="overview-value" id="statPE">--</dd>
+          <dd class="overview-sub">中位数（剔除极端值）</dd>
+        </div>
+        <div class="overview-item">
+          <dt class="overview-label">估值温度</dt>
+          <dd class="overview-value" id="statTemp">--</dd>
+          <dd class="overview-sub">综合分位均值</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="toolbar-section" aria-labelledby="toolbar-title">
+      <h2 id="toolbar-title" class="sr-only">筛选与排序</h2>
+      <div class="toolbar">
+        <div class="tabs" id="tabs" role="group" aria-label="按市场或估值筛选指数">
+          <button class="tab active" data-group="全部" aria-pressed="true">全部</button>
+          <button class="tab" data-group="A股" aria-pressed="false">A股</button>
+          <button class="tab" data-group="美股" aria-pressed="false">美股</button>
+          <button class="tab" data-group="日本" aria-pressed="false">日本</button>
+          <button class="tab" data-group="港股" aria-pressed="false">港股</button>
+          <button class="tab" data-group="低估" title="PE/PB 综合分位 &lt; 40%" aria-describedby="filter-hint" aria-pressed="false">低估</button>
+          <button class="tab" data-group="高估" title="PE/PB 综合分位 ≥ 60%" aria-describedby="filter-hint" aria-pressed="false">高估</button>
+        </div>
+        <p id="filter-hint" class="sr-only">低估指 PE 与 PB 综合分位低于 40%，高估指综合分位不低于 60%。</p>
+        <div class="toolbar-right">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <label for="searchInput" class="sr-only">搜索指数名称或代码</label>
+            <input type="search" id="searchInput" placeholder="搜索指数名称 / 代码" autocomplete="off">
+          </div>
+          <div class="sort-box">
+            <label for="sortSelect">排序</label>
+            <select id="sortSelect">
+              <option value="default">默认</option>
+              <option value="pe_asc">PE 从低到高</option>
+              <option value="pe_desc">PE 从高到低</option>
+              <option value="pct_asc">分位从低到高</option>
+              <option value="pct_desc">分位从高到低</option>
+              <option value="yield_desc">股息率从高到低</option>
+              <option value="change_desc">涨幅从高到低</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-section" aria-labelledby="grid-title">
+      <h2 id="grid-title" class="sr-only">指数估值列表</h2>
+      <div class="grid" id="grid" aria-live="polite">
+        <noscript><div class="empty-state">此页面需要启用 JavaScript 才能加载实时行情与估值数据。</div></noscript>
+      </div>
+    </section>
+
+    <section class="channel-strip" aria-labelledby="channel-title">
+      <div class="cs-head">
+        <div class="cs-title">
+          <h2 id="channel-title">标普500 买入通道</h2>
+          <span class="cs-date" id="channelStamp" aria-live="polite">--</span>
+        </div>
+        <div class="cs-switch" role="group" aria-label="切换标普500通道数据">
+          <button type="button" class="cs-btn active" data-panel="premium" aria-pressed="true">标普500溢价</button>
+          <button type="button" class="cs-btn" data-panel="quota" aria-pressed="false">标普500限购</button>
+        </div>
+      </div>
+      <p class="cs-line" id="channelSummary" role="status">--</p>
+      <div class="cs-panel" id="channelPremium" aria-live="polite"></div>
+      <div class="cs-panel" id="channelQuota" aria-live="polite" hidden></div>
+      <p class="cs-foot" id="channelConclusion">--</p>
+      <details class="cs-details">
+        <summary>数据口径与来源</summary>
+        <ul>
+          <li>场外额度：<a href="https://invest-nav.com/tools/qdii-quota/sp500" target="_blank" rel="noopener noreferrer">投资导航 · 标普500 QDII 基金限购额度</a>（每日更新一次），额度数据日以表头为准；代销 / 直销渠道额度可能不同，下单前须在购买渠道再确认当天额度。</li>
+          <li>场内溢价率为<b>腾讯行情实时数据</b>（约 15 秒刷新）：直接取行情给出的溢价率，价格 / IOPV / 溢价三字段已用 Python 逐只复算「价 ÷ IOPV − 1」核对一致；行情未连时才回落下表快照并显示「快照」字样。</li>
+          <li>场外限购为<b>日更快照</b>（额度按日公布，没有实时口径），与每周四 11:30 提醒同口径；仅供参考，不构成任何投资建议。</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-row">
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>行情来源：腾讯财经（实时）</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>估值来源：原始历史序列自算分位（蛋卷快照仅作辅助）</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span id="snapshotTime" aria-live="polite">估值：最近一期</span>
+    </div>
+    <div class="footer-note">全部标签改用<b>原始历史序列自算分位</b>，算法统一为「历史样本中严格小于当前值的占比」，窗口统一取近 10 年；频率按源可用粒度标注，跨市场不可直接横比。美股（标普500、纳指100）用 Siblis Research 公布的 2016–2025 年末 TTM PE 原始值与当前值自算（n=10，截至 2026-10），CAPE 仅作长期背景；A股与港股用股查查页面内嵌的近10年周度 PE/PB 原始序列自算后等权平均（多数 n=524，科创50 n=334、恒生科技 n=333，截至 2026-11-27）。国证A指因无近10年原始序列，改用 GitHub djeva 蛋卷每日备份的 905 个有效交易日（2022-05-20 至 2026-12-02，约4.5年）自算，窗口已单独标注。东证指数（TOPIX）指数 PER 原始历史序列未获取到，故不画分位条、不参与低估/高估阈值；卡片标签为机构一致预期的定性判断，依据为摩根大通 2026-11（12 个月前瞻 PE 14.7×、合理区间 15–18×）、野村 2026-11-20（PER 14 倍出头、预计半年回升至 15×，2010 年以来扩张区间）、摩根士丹利 2026-11-16（前瞻 13.7–14.1×、与 10 年均值基本持平）、花旗 2026-11-09（历史底部区域），ETF 页面 TTM PE 约 15.8×。<b>此前用 JPX Prime 全市场「加权平均 PER」19.6× 自算分位判「高估」属口径错配，已撤销</b>：平均法是各公司 PER 的市值加权平均，对高 PE、小盈利公司更敏感，系统性高于 TOPIX 指数 PER 的整体法口径，两者不可互代。TOPIX 指数点位无可用实时行情源，卡片价格取对应的场内 ETF 513800（南方顶峰 TOPIX ETF，跟踪东证股价指数）的实时场内人民币价，保留 3 位小数，这是 ETF 价格、不是指数点位，两者不可直接比较。513800 近期为折价 0.2%–0.9%（无溢价风险），但人民币计价、底层日元资产，日元升值会同时压制估值与汇兑，勿只看 PE。美股 PB 分位数据源未提供原始序列，卡片显示蛋卷现成分位并标注「未自算，不参与判定」。PEG 为增速调整后的辅助参考，依赖盈利增速预测、口径不一，不参与判定。筛选口径：低估 &lt; 40%、高估 ≥ 60%。标普500 场内 ETF 溢价率为腾讯行情实时数据（价 / IOPV / 溢价已复算核对），场外限购来自投资导航 invest-nav（额度日 2026-12-04）为日更快快照、与每周四提醒同口径，各渠道额度可能不同，下单前须在购买渠道再确认。仅供参考，不构成投资建议。行情与场内溢价为实时，估值自算分位与场外额度为快照：<b>分位是周级位置指标（晚一周不改大方向），不可用于当日买卖或止盈止损信号</b>；价格与分位时点不同步，本周价格回落但分位仍挂高位属正常，勿据此误触发止盈。</div>
+  </footer>
+
+</div>
+
+<script type="application/json" id="valuation-snapshot">{"fetched_at":"2026-12-03 20:03:41","source":"蛋卷基金指数估值(detail接口)","items":{"SH000300":{"code":"SH000300","name":"沪深300","pe":13.5778,"pb":1.3484,"pe_pct":0.6892,"pb_pct":0.2368,"roe":0.0993,"yield":0.0297,"peg":0.9889,"eva":"mid","date":"12-03","pe_over":0.3108,"pb_over":0.7632},"SH000016":{"code":"SH000016","name":"上证50","pe":11.9822,"pb":1.2626,"pe_pct":0.9096,"pb_pct":0.6228,"roe":0.1054,"yield":0.0346,"peg":1.6957,"eva":"high","date":"12-03","pe_over":0.0904,"pb_over":0.3772},"SH000905":{"code":"SH000905","name":"中证500","pe":28.0676,"pb":2.0563,"pe_pct":0.6176,"pb_pct":0.6136,"roe":0.0733,"yield":0.0166,"peg":0.6686,"eva":"high","date":"12-03","pe_over":0.3824,"pb_over":0.3864},"SH000852":{"code":"SH000852","name":"中证1000","pe":37.6078,"pb":1.9759,"pe_pct":0.466,"pb_pct":0.1212,"roe":0.0525,"yield":0.013,"peg":0.826,"eva":"mid","date":"12-03","pe_over":0.534,"pb_over":0.8788},"SZ399006":{"code":"SZ399006","name":"创业板","pe":27.7517,"pb":3.9049,"pe_pct":0.0712,"pb_pct":0.1792,"roe":0.1407,"yield":0.0127,"peg":0.4169,"eva":"low","date":"12-03","pe_over":0.9288,"pb_over":0.8208},"SH000688":{"code":"SH000688","name":"科创50","pe":102.1048,"pb":6.8757,"pe_pct":0.7731,"pb_pct":0.7832,"roe":0.0673,"yield":0.0027,"peg":0.6653,"eva":"high","date":"12-03","pe_over":0.2269,"pb_over":0.2168},"SZ399001":{"code":"SZ399001","name":"深证成指","pe":24.6872,"pb":2.2247,"pe_pct":0.3332,"pb_pct":0.166,"roe":0.0901,"yield":0.019,"peg":0.4604,"eva":"mid","date":"12-03","pe_over":0.6668,"pb_over":0.834},"SZ399317":{"code":"SZ399317","name":"国证A指","pe":19.3157,"pb":1.5878,"pe_pct":0.6672,"pb_pct":0.2688,"roe":0.0822,"yield":0.0217,"peg":0.9289,"eva":"mid","date":"12-03","pe_over":0.3328,"pb_over":0.7312},"SH000010":{"code":"SH000010","name":"上证180","pe":12.2429,"pb":1.208,"pe_pct":0.834,"pb_pct":0.382,"roe":0.0987,"yield":0.0324,"peg":1.3336,"eva":"high","date":"12-03","pe_over":0.166,"pb_over":0.618},"SH000903":{"code":"SH000903","name":"中证100","pe":16.0775,"pb":1.7426,"pe_pct":0.8888,"pb_pct":0.8388,"roe":0.1084,"yield":0.0287,"peg":0.9214,"eva":"high","date":"12-03","pe_over":0.1112,"pb_over":0.1612},"SP500":{"code":"SP500","name":"标普500","pe":22.8324,"pb":5.1615,"pe_pct":0.2516,"pb_pct":0.85,"roe":0.2261,"yield":0.011,"peg":1.5013,"eva":"mid","date":"12-02","pe_over":0.7484,"pb_over":0.15},"NDX":{"code":"NDX","name":"纳指100","pe":25.7537,"pb":7.9735,"pe_pct":0.1812,"pb_pct":0.5588,"roe":0.3096,"yield":0.0053,"peg":1.2782,"eva":"mid","date":"12-02","pe_over":0.8188,"pb_over":0.4412},"HKHSI":{"code":"HKHSI","name":"恒生指数","pe":10.1995,"pb":1.0283,"pe_pct":0.4164,"pb_pct":0.3528,"roe":0.1008,"yield":0.0372,"peg":1.4016,"eva":"high","date":"12-02","pe_over":0.5836,"pb_over":0.6472},"HKHSTECH":{"code":"HKHSTECH","name":"恒生科技","pe":16.6527,"pb":1.7933,"pe_pct":0.0188,"pb_pct":0.0058,"roe":0.1077,"yield":0.0134,"peg":null,"eva":"low","date":"12-03","pe_over":0.9812,"pb_over":0.9942}}}</script>
+<script>window.VALUATION_SNAPSHOT=JSON.parse(document.getElementById("valuation-snapshot").textContent);</script>
+<script type="application/json" id="cape-data">{"fetched_at":"2026-12-03 20:28:09","source":"Shiller CAPE / historyofmarket.com","items":{"SP500":{"value":39.03,"date":"2026-12-02","fullPct":97.1,"fullN":1893,"mean":17.74,"pct30y":85.6,"n30y":382,"pct20y":87.4,"n20y":262,"pct10y":76.8,"n10y":142,"pct5y":59.8,"n5y":82},"NDX":{"value":54.12,"pctFull":91.0,"window":"2002年至今","pct10y":null,"source":"Siblis Research · NASDAQ 100 P/E Ratio","url":"https://siblisresearch.com/data/nasdaq-100-pe-ratio/","note":"CAPE 54.12×，Siblis 标注 2002 年以来 91% 分位；此值作为长期背景，标签改按自算 TTM PE 近10年分位判定"},"SH000300":{"value":13.31,"date":"2026-12-03","pct10y":19.7,"n10y":2431,"window":"近10年(避开通指数发布前回填值)","source":"海龟投资网 CAPE 序列"},"SH000905":{"value":22.32,"date":"2026-11-27","pct10y":14.1,"n10y":2426,"window":"近10年(避开通指数发布前回填值)","source":"海龟投资网 CAPE 序列"},"SH000016":{"value":11.01,"date":"2026-11-27","pct10y":28.9,"n10y":2425,"window":"近10年(避开通指数发布前回填值)","source":"海龟投资网 CAPE 序列"},"SZ399006":{"value":45.53,"date":"2026-12-02","pct10y":16.1,"n10y":2426,"window":"近10年(避开通指数发布前回填值)","source":"海龟投资网 CAPE 序列"}}}</script>
+<script>window.CAPE_DATA=JSON.parse(document.getElementById("cape-data").textContent);</script>
+<script type="application/json" id="pe-percentiles">{"fetched_at":"2026-12-04 23:55","method":"统一算法：分位=历史样本中严格小于当前值的比例；窗口=近10年；频率按源可用粒度标注","items":{"SP500":{"pe":25.75,"pe_pct":0.6,"window":"2016-2025年末 + 2026-10","frequency":"年度年末值","n":10,"basis":"TTM PE（10个年末观测，自算）","source":"Siblis Research · P/E Ratios by Country","url":"https://siblisresearch.com/data/pe-ratios-by-country/","asOf":"2026-10-31","method":"严格小于当前值的样本占比"},"NDX":{"pe":32.76,"pe_pct":0.8,"window":"2016-2025年末 + 2026-10","frequency":"年度年末值","n":10,"basis":"TTM PE（10个年末观测，自算）","source":"Siblis Research · NASDAQ 100 P/E Ratio","url":"https://siblisresearch.com/data/nasdaq-100-pe-ratio/","asOf":"2026-10-31","method":"严格小于当前值的样本占比"},"SH000300":{"pe":13.7,"pe_pct":0.7156,"pb":1.35,"pb_pct":0.2691,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/000300.SH","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SH000016":{"pe":12.1,"pe_pct":0.9351,"pb":1.27,"pb_pct":0.687,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/000016.SH","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SH000905":{"pe":27.1,"pe_pct":0.5458,"pb":1.97,"pb_pct":0.5458,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/000905.SH","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SH000852":{"pe":36.0,"pe_pct":0.33020000000000005,"pb":1.88,"pb_pct":0.0782,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/000852.SH","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SZ399006":{"pe":27.5,"pe_pct":0.0668,"pb":3.85,"pb_pct":0.1832,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/399006.SZ","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SH000688":{"pe":101.0,"pe_pct":0.7575,"pb":6.7,"pb_pct":0.7515000000000001,"window":"近10年（2020-01-03起）","frequency":"周度","n":334,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/000688.SH","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SZ399001":{"pe":24.3,"pe_pct":0.2748,"pb":2.18,"pb_pct":0.15839999999999999,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/399001.SZ","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SH000010":{"pe":12.3,"pe_pct":0.8531,"pb":1.21,"pb_pct":0.4179,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/000010.SH","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SH000903":{"pe":16.2,"pe_pct":0.8912,"pb":1.75,"pb_pct":0.8740000000000001,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/000903.SH","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"HKHSI":{"pe":10.1,"pe_pct":0.3435,"pb":1.03,"pb_pct":0.3397,"window":"近10年（2016-12-02起）","frequency":"周度","n":524,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/HSI.HK","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"HKHSTECH":{"pe":16.7,"pe_pct":0.018000000000000002,"pb":1.9,"pb_pct":0.012,"window":"近10年（2016-12-02起）","frequency":"周度","n":333,"basis":"PE/PB近10年周度分位（自算）","source":"股查查 · 指数估值历史序列","url":"https://www.getstockcheck.com/zh/index/HSTECH.HK","asOf":"2026-11-27","method":"严格小于当前值的样本占比"},"SZ399317":{"pe":19.3365,"pe_pct":0.7039,"pb":1.5894,"pb_pct":0.4541,"window":"2022-05-20~2026-12-02（蛋卷备份日更序列，约4.5年）","frequency":"日度","n":905,"basis":"PE/PB自算分位（4.5年日更序列）","source":"GitHub djeva 蛋卷估值每日备份","url":"https://github.com/caibingcheng/djeva","asOf":"2026-12-02","method":"严格小于当前值的样本占比"},"TOPIX":{"pe":15.8,"pe_pct":null,"pb":null,"pb_pct":null,"window":"未获取到 TOPIX 指数 PER 原始历史序列","frequency":"--","n":0,"basis":"机构一致预期（非自算分位）","source":"摩根大通 2026-11（前瞻 14.7×、合理区间 15–18×）；野村 2026-11-20（14 倍出头、预计回升 15×）；摩根士丹利 2026-11-16（前瞻 13.7–14.1×、与 10 年均值持平）；花旗 2026-11-09（历史底部区域）；ETF 页面 TTM 15.8×","url":"https://www.jpx.co.jp/markets/indices/topix/","asOf":"2026-12-04","method":"不参与自算分位：TOPIX 指数 PER 原始序列未获取到","note":"原用 JPX Prime 全市场加权平均 PER（平均法，19.6×）作代理，与 TOPIX 指数 PER（整体法，约 15.8×）口径不同，已撤销其高估判定。平均法对高 PE 小盈利公司更敏感，系统性偏高。","level":"合理","levelCls":"s-fair","levelTextCls":"t-fair","priceNote":"513800 场内折价 0.2%–0.9%（12-01/12-02），无溢价风险；人民币计价、底层日元资产，日元升值会同时压制估值与汇兑，勿只看 PE。"}}}</script>
+<script>window.PE_PERCENTILES=JSON.parse(document.getElementById("pe-percentiles").textContent);</script>
+<script type="application/json" id="sp500-channel">{"fetchedAt":"2026-12-04 23:05","quotaDate":"2026-12-04","navDate":"2026-12-02","source":"投资导航 · 标普500 QDII 基金限购额度","sourceUrl":"https://invest-nav.com/tools/qdii-quota/sp500","method":"溢价率 = 收盘价 ÷ IOPV − 1","task":"每周四 11:30 标普500场内溢价与场外限购提醒","etf":[{"code":"513650","name":"标普500ETF南方","price":1.945,"iopv":1.7891,"premium":8.71},{"code":"159655","name":"标普500ETF华夏","price":1.954,"iopv":1.7951,"premium":8.85},{"code":"159612","name":"标普500ETF国泰","price":2.016,"iopv":1.8415,"premium":9.48},{"code":"513500","name":"标普500ETF博时","price":2.589,"iopv":2.3477,"premium":10.28}],"otc":[{"name":"大成标普500等权重人民币A","codes":"096001 / 008401","limit":50,"status":"限大额"},{"name":"摩根标普500A","codes":"017641 / 019305","limit":10,"status":"限大额"},{"name":"国泰标普500ETF联接A","codes":"017028 / 017030","limit":null,"status":"暂停申购"},{"name":"华夏标普500ETF联接A","codes":"018064 / 018065","limit":null,"status":"暂停申购"},{"name":"博时标普500ETF联接A","codes":"050025 / 006075 / 018738","limit":null,"status":"暂停申购"},{"name":"易方达标普500A人民币","codes":"161125 / 012860","limit":null,"status":"暂停申购"},{"name":"天弘标普500A","codes":"007721 / 007722","limit":null,"status":"暂停申购"}]}</script>
+<script>window.SP500_CHANNEL=JSON.parse(document.getElementById("sp500-channel").textContent);</script>
+<script>
+/* 宽基指数估值看板 — 数据逻辑
+   行情：腾讯财经 qt.gtimg.cn（script 加载，天然跨域，约 15s 刷新）
+   估值：蛋卷基金指数估值（经公共代理，约 90s 刷新）+ 本地快照兜底
+*/
+
+const INDEX_CONFIG = [
+  { eva: 'SH000300', quote: 'sh000300', name: '沪深300',   group: 'A股', tag: '大盘', code: '000300' },
+  { eva: 'SH000016', quote: 'sh000016', name: '上证50',    group: 'A股', tag: '大盘', code: '000016' },
+  { eva: 'SH000905', quote: 'sh000905', name: '中证500',   group: 'A股', tag: '中盘', code: '000905' },
+  { eva: 'SH000852', quote: 'sh000852', name: '中证1000',  group: 'A股', tag: '小盘', code: '000852' },
+  { eva: 'SZ399006', quote: 'sz399006', name: '创业板指',  group: 'A股', tag: '成长', code: '399006' },
+  { eva: 'SH000688', quote: 'sh000688', name: '科创50',    group: 'A股', tag: '科技', code: '000688' },
+  { eva: 'SZ399001', quote: 'sz399001', name: '深证成指',  group: 'A股', tag: '综合', code: '399001' },
+  { eva: 'SZ399317', quote: 'sz399317', name: '国证A指',   group: 'A股', tag: '综合', code: '399317' },
+  { eva: 'SH000010', quote: 'sh000010', name: '上证180',   group: 'A股', tag: '大盘', code: '000010' },
+  { eva: 'SH000903', quote: 'sh000903', name: '中证100',   group: 'A股', tag: '大盘', code: '000903' },
+  { eva: 'SP500',    quote: 'usINX',    name: '标普500',   group: '美股', tag: '大盘', code: '.INX'   },
+  { eva: 'NDX',      quote: 'usNDX',    name: '纳指100',   group: '美股', tag: '科技', code: '.NDX'   },
+  // TOPIX 指数点位无可用行情代码；挂对应的场内 QDII ETF 513800（南方顶峰 TOPIX ETF，跟踪东证股价指数）
+  // 价格是 ETF 场内人民币价（最小变动 0.001），不是 TOPIX 指数点位，卡片与页脚均明确标注
+  { eva: 'TOPIX',    quote: 'sh513800', name: '东证指数',  group: '日本', tag: '大盘', code: '513800',
+    priceDigits: 3, quoteNote: '513800 ETF 场内价（元）' },
+  { eva: 'HKHSI',    quote: 'hkHSI',    name: '恒生指数',  group: '港股', tag: '大盘', code: 'HSI'    },
+  { eva: 'HKHSTECH', quote: 'hkHSTECH', name: '恒生科技',  group: '港股', tag: '科技', code: 'HSTECH' }
+];
+
+const QUOTE_INTERVAL = 15000;
+const VAL_INTERVAL   = 90000;
+const DUANJUAN_URL   = 'https://danjuanfunds.com/djapi/index_eva/dj';
+
+const state = {
+  valuation: {},
+  valDate: '',
+  valSource: '快照',
+  quotes: {},
+  quoteOk: false,
+  filter: '全部',
+  sort: 'default',
+  keyword: '',
+  quoteLoad: false,
+  valLoad: false,
+  nextQuote: QUOTE_INTERVAL / 1000,
+  channelQuotes: {}   // 标普500 场内 ETF 实时行情：价格 / IOPV / 溢价率（腾讯行情 a[3]/a[77]/a[78]）
+};
+
+// 标普500 场内 ETF 的腾讯行情代码；溢价率随主行情一起刷新（约 15s）
+const CHANNEL_ETF_QUOTES = [
+  { code: '513650', quote: 'sh513650' },
+  { code: '159655', quote: 'sz159655' },
+  { code: '159612', quote: 'sz159612' },
+  { code: '513500', quote: 'sh513500' }
+];
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- 工具 ---------- */
+const fmt2 = (n) => (n == null || isNaN(n)) ? '--' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// ETF 场内价保留源报价精度（513800 为 3 位小数），避免把 1.765 显示成 1.77
+const fmtPrice = (n, cfg) => (cfg && cfg.priceDigits)
+  ? (n == null || isNaN(n) ? '--' : Number(n).toFixed(cfg.priceDigits))
+  : fmt2(n);
+const fmtPct = (n, digits = 2) => (n == null || isNaN(n)) ? '--' : Number(n).toFixed(digits) + '%';
+// 腾讯行情时间 20261204161445 → 12-04 16:14
+function formatQuoteTime(s) {
+  if (!s || s.length < 14) return s || '';
+  return s.slice(4, 6) + '-' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
+}
+
+// 所有插入 innerHTML 的动态值统一转义，避免接口返回内容破坏 DOM 结构
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+// 综合分位 = PE 分位与 PB 分位等权平均。
+// 单看 PE 会被盈利暴增误导（如纳指100 PE 分位仅 18%，但 PB 分位高达 85%+）。
+function combinedPct(v) {
+  if (!v) return null;
+  const pe = v.pe_pct, pb = v.pb_pct;
+  if (pe == null && pb == null) return null;
+  if (pe == null) return pb;
+  if (pb == null) return pe;
+  return (pe + pb) / 2;
+}
+
+function getCape(cfg) {
+  const all = window.CAPE_DATA && window.CAPE_DATA.items;
+  return (all && all[cfg.eva]) || null;
+}
+
+// 统一自算分位：原始历史序列 + 统一算法（严格小于当前值的样本占比）
+function getSelf(cfg) {
+  const all = window.PE_PERCENTILES && window.PE_PERCENTILES.items;
+  return (all && all[cfg.eva]) || null;
+}
+
+// 有效判据：全部使用自算分位。美股用 TTM PE 近10年自算分位（CAPE 仅作长期背景），
+// A股/港股用 PE+PB 近10年自算分位等权平均；无原始数据则标注未获取到，不回退到第三方现成分位。
+function effectiveValuation(cfg) {
+  const cape = getCape(cfg);
+  const s = getSelf(cfg);
+  // 定性档：TOPIX 指数 PER 无原始历史序列，不能自算分位；
+  // 原 JPX 全市场平均法 PER 属另一口径，已撤销。仅按机构一致预期给定性标签，pct 留空。
+  if (s && s.level && s.pe_pct == null) {
+    return {
+      pct: null, basis: s.basis, detail: s.window + ' · 截至 ' + s.asOf,
+      source: s.source, cape: cape, self: s,
+      qualitative: { label: s.level, cls: s.levelCls || 's-fair', textCls: s.levelTextCls || 't-fair', note: s.priceNote || '', method: s.method || '' }
+    };
+  }
+  if (!s) {
+    return { pct: null, basis: '未获取到原始序列', detail: '未获取到', source: '', cape: cape, self: null };
+  }
+  const detail = s.window + ' · n=' + s.n + ' · 截至 ' + s.asOf;
+  let pct = null;
+  if (cfg.group === '美股') {
+    pct = s.pe_pct;
+  } else if (s.pe_pct != null && s.pb_pct != null) {
+    pct = (s.pe_pct + s.pb_pct) / 2;
+  } else {
+    pct = s.pe_pct != null ? s.pe_pct : s.pb_pct;
+  }
+  return {
+    pct: pct == null ? null : pct,
+    basis: s.basis,
+    detail: detail,
+    source: s.source,
+    cape: cape,
+    self: s
+  };
+}
+
+function evaLevel(eff) {
+  if (eff && eff.qualitative) {
+    const q = eff.qualitative;
+    return { cls: q.cls, textCls: q.textCls, label: q.label };
+  }
+  const pct = eff && eff.pct;
+  // textCls 走 CSS class，避免内联拼接 style="color:..."
+  if (pct == null || isNaN(pct)) return { cls: '', textCls: 't-none', label: '暂无' };
+  const p = pct * 100;
+  if (p < 20)  return { cls: 's-low',     textCls: 't-low',     label: '低估' };
+  if (p < 40)  return { cls: 's-midlow',  textCls: 't-midlow',  label: '偏低' };
+  if (p < 60)  return { cls: 's-fair',    textCls: 't-fair',    label: '合理' };
+  if (p < 80)  return { cls: 's-midhigh', textCls: 't-midhigh', label: '偏高' };
+  return { cls: 's-high', textCls: 't-high', label: '高估' };
+}
+
+// PEG 是增速调整后的辅助参考，不参与低估/高估判定（增速依赖预测且口径不一）
+function pegLevel(peg) {
+  if (peg == null || isNaN(peg) || peg <= 0) return 't-none';
+  if (peg < 1)  return 't-low';
+  if (peg < 2)  return 't-fair';
+  return 't-midhigh';
+}
+
+function groupClass(g) { return g === '美股' ? 'us' : g === '港股' ? 'hk' : g === '日本' ? 'jp' : ''; }
+
+/* ---------- 快照 ---------- */
+function loadSnapshot() {
+  const snap = window.VALUATION_SNAPSHOT;
+  if (!snap) return;
+  state.valuation = snap.items || {};
+  state.valDate = (snap.items && Object.values(snap.items)[0] && Object.values(snap.items)[0].date) || '';
+  $('snapshotTime').textContent = '估值：最近一期 · 数据日 ' + state.valDate;
+}
+
+/* ---------- 实时行情（腾讯 JS 变量） ---------- */
+function loadQuotes() {
+  if (state.quoteLoad) return;
+  state.quoteLoad = true;
+  const codes = INDEX_CONFIG.map(x => x.quote).filter(Boolean)
+                  .concat(CHANNEL_ETF_QUOTES.map(x => x.quote)).join(',');
+  const s = document.createElement('script');
+  s.charset = 'GBK';
+  s.src = 'https://qt.gtimg.cn/q=' + codes + '&_=' + Date.now();
+  s.onload = () => {
+    let ok = 0;
+    INDEX_CONFIG.forEach(cfg => {
+      if (!cfg.quote) return;
+      const raw = window['v_' + cfg.quote];
+      if (!raw || typeof raw !== 'string') return;
+      const a = raw.split('~');
+      if (a.length < 33) return;
+      const price = parseFloat(a[3]);
+      const change = parseFloat(a[31]);
+      const pct = parseFloat(a[32]);
+      if (isNaN(price) || price <= 0) return;
+      state.quotes[cfg.eva] = {
+        price: price,
+        change: isNaN(change) ? null : change,
+        pct: isNaN(pct) ? null : pct,
+        time: a[30] || ''
+      };
+      ok++;
+    });
+    // 标普500 场内 ETF 实时溢价：腾讯行情自带 a[77]=溢价率(%)、a[78]=IOPV，
+    // 已用 Python 逐只复算 a[3]/a[78]-1 与 a[77] 完全一致（误差 0）。仅取已给出的值，不推算补齐。
+    CHANNEL_ETF_QUOTES.forEach(cfg => {
+      const raw = window['v_' + cfg.quote];
+      if (!raw || typeof raw !== 'string') return;
+      const a = raw.split('~');
+      if (a.length < 82) return;
+      const price = parseFloat(a[3]), premium = parseFloat(a[77]), iopv = parseFloat(a[78]);
+      if (isNaN(price) || price <= 0) return;
+      state.channelQuotes[cfg.code] = {
+        price: price,
+        iopv: isNaN(iopv) ? null : iopv,
+        premium: isNaN(premium) ? null : premium,
+        time: a[30] || ''
+      };
+    });
+    state.quoteOk = ok > 0;
+    setLive(state.quoteOk ? '行情实时' : '行情未连接', state.quoteOk ? '' : 'error');
+    if (state.quoteOk) $('liveBadge').title = '腾讯财经实时行情，约 15 秒自动刷新';
+    updateQuoteDOM();
+    renderChannel();
+    state.quoteLoad = false;
+  };
+  s.onerror = () => {
+    state.quoteOk = false;
+    setLive('行情未连接', 'error');
+    $('liveBadge').title = '实时行情连接失败，估值卡片仍显示最近一期快照；可点击右上角「刷新」重试';
+    state.quoteLoad = false;
+  };
+  document.head.appendChild(s);
+  setTimeout(() => { if (state.quoteLoad) { state.quoteLoad = false; s.remove(); } }, 10000);
+}
+
+function setLive(text, cls) {
+  $('liveText').textContent = text;
+  $('liveBadge').className = 'live-badge' + (cls ? ' ' + cls : '');
+}
+
+/* ---------- 估值刷新（代理） ---------- */
+async function loadValuation() {
+  if (state.valLoad) return;
+  state.valLoad = true;
+
+  const target = encodeURIComponent(DUANJUAN_URL);
+  const urls = [
+    'https://api.allorigins.win/raw?url=' + target,
+    'https://api.allorigins.win/get?url=' + target
+  ];
+
+  let done = false;
+  for (const url of urls) {
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 9000);
+      const resp = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+      clearTimeout(timer);
+      if (!resp.ok) continue;
+      let text = await resp.text();
+      if (url.indexOf('/get?') > -1) {
+        const wrap = JSON.parse(text);
+        text = wrap.contents;
+      }
+      const json = JSON.parse(text);
+      const items = json && json.data && json.data.items;
+      if (!Array.isArray(items) || !items.length) continue;
+
+      const next = {};
+      items.forEach(it => { next[it.index_code] = it; });
+      let count = 0;
+      INDEX_CONFIG.forEach(cfg => {
+        const it = next[cfg.eva];
+        if (!it) return;
+        state.valuation[cfg.eva] = {
+          code: cfg.eva, name: it.name,
+          pe: it.pe, pb: it.pb,
+          pe_pct: it.pe_percentile, pb_pct: it.pb_percentile,
+          roe: it.roe, yield: it.yeild, peg: it.peg, eva: it.eva_type,
+          date: it.date
+        };
+        if (it.date) state.valDate = it.date;
+        count++;
+      });
+      if (count > 0) {
+        state.valSource = '实时';
+        $('snapshotTime').textContent = '估值更新：' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' · 数据日 ' + state.valDate;
+        done = true;
+        render();
+        break;
+      }
+    } catch (e) { /* 尝试下一个代理 */ }
+  }
+  if (!done) {
+    state.valSource = '日更';
+    $('snapshotTime').textContent = '估值：最近一期 · 数据日 ' + state.valDate;
+  }
+  state.valLoad = false;
+}
+
+/* ---------- 渲染 ---------- */
+function currentList() {
+  let list = INDEX_CONFIG.filter(cfg => {
+    if (state.filter === '低估' || state.filter === '高估') {
+      const c = effectiveValuation(cfg).pct;
+      if (c == null) return false;
+      if (state.filter === '低估' && c >= 0.4) return false;
+      if (state.filter === '高估' && c < 0.6) return false;
+    } else if (state.filter !== '全部' && cfg.group !== state.filter) {
+      return false;
+    }
+    if (state.keyword) {
+      const k = state.keyword.toLowerCase();
+      if (cfg.name.toLowerCase().indexOf(k) < 0 && cfg.code.toLowerCase().indexOf(k) < 0 && cfg.eva.toLowerCase().indexOf(k) < 0) return false;
+    }
+    return true;
+  });
+  const val = (cfg) => state.valuation[cfg.eva] || {};
+  const sorter = {
+    default:     () => 0,
+    pe_asc:      (a, b) => (val(a).pe ?? Infinity) - (val(b).pe ?? Infinity),
+    pe_desc:     (a, b) => (val(b).pe ?? -1) - (val(a).pe ?? -1),
+    pct_asc:     (a, b) => (effectiveValuation(a).pct ?? Infinity) - (effectiveValuation(b).pct ?? Infinity),
+    pct_desc:    (a, b) => (effectiveValuation(b).pct ?? -1) - (effectiveValuation(a).pct ?? -1),
+    yield_desc:  (a, b) => (val(b).yield ?? -1) - (val(a).yield ?? -1),
+    change_desc: (a, b) => ((state.quotes[b.eva] && state.quotes[b.eva].pct) ?? -Infinity) - ((state.quotes[a.eva] && state.quotes[a.eva].pct) ?? -Infinity)
+  }[state.sort];
+  list.sort(sorter);
+  return list;
+}
+
+function render() {
+  const grid = $('grid');
+  const list = currentList();
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state">没有匹配的指数</div>';
+    renderOverview();
+    return;
+  }
+  grid.innerHTML = list.map((cfg, i) => {
+    const v = state.valuation[cfg.eva] || {};
+    const q = state.quotes[cfg.eva];
+    const eff = effectiveValuation(cfg);
+    const lv = evaLevel(eff);
+    const self = eff.self;
+    const effPct = eff.pct == null ? null : eff.pct * 100;
+    const pePct = self && self.pe_pct != null ? self.pe_pct * 100 : null;
+    const pbAux = !eff.qualitative && !(self && self.pb_pct != null) && v.pb_pct != null;
+    const pbPct = self && self.pb_pct != null ? self.pb_pct * 100 : (pbAux ? v.pb_pct * 100 : null);
+    const peVal = self && self.pe != null ? self.pe : v.pe;
+    const pbVal = self && self.pb != null ? self.pb : v.pb;
+    const dataDate = self ? self.asOf : (v.date || '--');
+    const clip = (n) => Math.max(0, Math.min(100, n == null || isNaN(n) ? 0 : n)).toFixed(1);
+    const earnYield = peVal > 0 ? 100 / peVal : null;
+    const chgCls = !q || q.pct == null ? 'flat' : (q.pct > 0 ? 'up' : q.pct < 0 ? 'down' : 'flat');
+    const arrow = !q || q.pct == null ? '' : (q.pct > 0 ? '▲' : q.pct < 0 ? '▼' : '—');
+    const chgText = q && q.pct != null ? (q.pct > 0 ? '+' : '') + fmt2(q.pct) + '%' : '--';
+    const gcls = groupClass(cfg.group);
+    const stale = self ? false : (v.date && state.valDate && v.date !== state.valDate);
+
+    // 所有外部/配置来源的插值先转义；class 名走白名单函数
+    const name = escapeHtml(cfg.name);
+    const code = escapeHtml(cfg.code);
+    const evaId = escapeHtml(cfg.eva);
+    const group = escapeHtml(cfg.group);
+    const tag = escapeHtml(cfg.tag);
+    const date = escapeHtml(v.date || '--');
+    const label = escapeHtml(lv.label);
+    const lvCls = escapeHtml(lv.cls);
+    const textCls = escapeHtml(lv.textCls);
+    const gClass = escapeHtml(gcls);
+    const chgClass = escapeHtml(chgCls);
+    const peNow = clip(pePct), pbNow = clip(pbPct);
+    const ticks = '<span aria-hidden="true"></span>'.repeat(4);
+    const valSource = state.valSource === '实时' ? '估值 · 已更新' : '估值 · 日更';
+
+    const cape = eff.cape;
+    const capeFull = cape ? (cape.fullPct != null ? cape.fullPct : cape.pctFull != null ? cape.pctFull : cape.pct10y) : null;
+    const capeIsFull = cape ? (cape.fullPct != null || cape.pctFull != null) : false;
+    const capeCls = capeFull == null ? '' : (capeFull >= 80 ? 's-high' : capeFull >= 60 ? 's-midhigh' : capeFull >= 40 ? 's-fair' : capeFull >= 20 ? 's-midlow' : 's-low');
+    // 自算 PE 分位与 CAPE 长期分位背离时提示；标签以自算 PE 分位为准
+    const divergence = cfg.group === '美股' && capeIsFull && self && self.pe_pct != null &&
+                       capeFull != null && (capeFull / 100 - self.pe_pct) > 0.3;
+
+    return `
+    <article class="card" data-id="${evaId}" data-level="${lvCls}" data-delay="${Math.min(i * 45, 420)}">
+      <div class="card-top">
+        <div>
+          <h3 class="card-name">${name}</h3>
+          <div class="card-meta">
+            <span class="group-tag ${gClass}">${group} · ${tag}</span>
+            <span class="code-tag">${code}</span>
+          </div>
+        </div>
+        <span class="eva-tag ${lvCls}">${label}</span>
+        ${divergence ? '<span class="warn-tag" title="自算 TTM PE 分位与 CAPE 长期分位分歧，标签按自算 TTM 口径，CAPE 仅作长期背景" aria-label="自算PE分位与CAPE长期分位分歧">⚠ 口径分歧</span>' : ''}
+      </div>
+
+      <div class="quote-row">
+        <div class="quote-price" id="price-${evaId}">${q ? fmtPrice(q.price, cfg) : '--'}</div>
+        <div class="quote-change ${chgClass}" id="change-${evaId}">
+          <span class="arrow" aria-hidden="true">${escapeHtml(arrow)}</span><span>${escapeHtml(chgText)}</span>
+        </div>
+      </div>
+      <div class="quote-time" id="time-${evaId}">${q && q.time ? escapeHtml(cfg.quoteNote || '行情') + ' · ' + escapeHtml(q.time) : '行情等待更新'}</div>
+
+      <div class="metric-main">
+        <div>
+          <div class="metric-label">市盈率 PE (TTM)${eff.qualitative ? ' · 机构口径' : self ? ' · 自算' : ''}</div>
+          <div class="metric-value">${fmt2(peVal)}</div>
+        </div>
+        <div class="metric-side">
+          <div class="metric-label">市净率 PB${self && self.pb != null ? ' · 自算' : ''}</div>
+          <div class="metric-side-value">${fmt2(pbVal)}</div>
+        </div>
+      </div>
+
+      ${eff.qualitative ? `
+      <div class="qual-box">
+        <div class="qual-head"><span>估值分位</span><strong>未获取到</strong></div>
+        <p class="qual-detail"><b>不画分位条、不参与低估/高估阈值</b>；标签为机构一致预期的定性判断。</p>
+        <p class="qual-basis">机构依据：${escapeHtml(eff.source)}</p>
+        <p class="qual-note">${escapeHtml(eff.qualitative.note)}</p>
+      </div>` : `
+      <div class="pct-row">
+        <div class="pct-head"><span>PE 历史分位${self ? '（自算）' : '（未获取到）'}</span><strong>${fmtPct(pePct, 1)}</strong></div>
+        <div class="pct-track" role="progressbar" aria-valuenow="${peNow}" aria-valuemin="0" aria-valuemax="100" aria-label="PE 历史分位">
+          <div class="pct-fill pe" data-width="${peNow}"></div>
+          <div class="pct-ticks">${ticks}</div>
+        </div>
+      </div>
+      <div class="pct-row">
+        <div class="pct-head"><span>PB 历史分位${self && self.pb_pct != null ? '（自算）' : pbAux ? '（蛋卷现成分位 · 未自算，不参与判定）' : '（数据源未提供）'}</span><strong>${fmtPct(pbPct, 1)}</strong></div>
+        <div class="pct-track" role="progressbar" aria-valuenow="${pbNow}" aria-valuemin="0" aria-valuemax="100" aria-label="PB 历史分位">
+          <div class="pct-fill pb" data-width="${pbNow}"></div>
+          <div class="pct-ticks">${ticks}</div>
+        </div>
+      </div>
+      <div class="pct-scale" aria-hidden="true"><span class="s0">0% 便宜</span><span class="s40">40% 低估线</span><span class="s60">60% 高估线</span><span class="s100">100% 昂贵</span></div>`}
+
+      <div class="combo-row">
+        <span>判定依据：${escapeHtml(eff.basis)} <span class="cape-help" title="${escapeHtml(eff.detail + ' · ' + eff.source)}">ⓘ</span></span>
+        <strong class="${textCls}">${eff.qualitative ? '' : fmtPct(effPct, 1) + ' · '}${label}</strong>
+      </div>
+
+      ${cape ? `
+      <div class="cape-box ${capeIsFull ? '' : 'cape-box-cn'}">
+        <div class="cape-head">
+          <span>CAPE ${capeIsFull ? '长期估值' : '周期调整估值'} <span class="cape-help" title="席勒周期调整市盈率，用10年平均盈利平滑单年盈利波动">ⓘ</span></span>
+          <strong class="${capeCls === 's-high' ? 't-high' : capeCls === 's-midhigh' ? 't-midhigh' : capeCls === 's-low' || capeCls === 's-midlow' ? 't-low' : 't-fair'}">${fmtPct(capeFull, 1)}</strong>
+        </div>
+        <div class="cape-track" role="progressbar" aria-valuenow="${capeFull.toFixed(1)}" aria-valuemin="0" aria-valuemax="100" aria-label="CAPE 分位">
+          <div class="cape-fill" data-width="${capeFull.toFixed(1)}"></div>
+        </div>
+        <div class="cape-detail">${capeIsFull
+          ? (cape.value != null && cape.mean != null
+            ? 'CAPE ' + Number(cape.value).toFixed(1) + '× · 历史均值 ' + Number(cape.mean).toFixed(1) + '× · 近10年分位 ' + cape.pct10y + '% · n=' + cape.fullN
+            : 'CAPE ' + Number(cape.value).toFixed(2) + '×' + (cape.window ? ' · ' + escapeHtml(cape.window) : '') + (cape.source ? ' · 来源：' + escapeHtml(cape.source) : ''))
+          : 'CAPE ' + Number(cape.value).toFixed(2) + '× · 近10年分位 · n=' + cape.n10y + ' · ' + escapeHtml(cape.source) + ' · 截至 ' + cape.date}</div>
+        <div class="cape-warn">${capeIsFull
+          ? '此 CAPE 为长期背景；标签按上方自算 TTM PE 分位判定，二者口径不同'
+          : '此 CAPE 仅作辅助；标签按上方自算 PE/PB 分位判定，窗口与美股不同不可横比'}</div>
+      </div>` : ''}
+
+      <dl class="metric-grid">
+        <div class="mg-item"><dt class="mg-label">股息率</dt><dd class="mg-value">${fmtPct(v.yield == null ? null : v.yield * 100, 2)}</dd></div>
+        <div class="mg-item"><dt class="mg-label">ROE</dt><dd class="mg-value">${fmtPct(v.roe == null ? null : v.roe * 100, 1)}</dd></div>
+        <div class="mg-item"><dt class="mg-label">盈利收益率</dt><dd class="mg-value">${fmtPct(earnYield, 1)}</dd></div>
+        <div class="mg-item"><dt class="mg-label">PEG <span title="增速调整后的辅助参考，不参与低估高估判定" aria-label="增速调整后的辅助参考，不参与低估高估判定">ⓘ</span></dt><dd class="mg-value ${pegLevel(v.peg)}">${v.peg == null ? '--' : Number(v.peg).toFixed(2)}</dd></div>
+      </dl>
+
+      <div class="card-footer">
+        <span>${valSource}${stale ? ' <span class="stale">(数据日 ' + escapeHtml(dataDate) + ')</span>' : ''}</span>
+        <span>数据日 ${escapeHtml(dataDate)}</span>
+      </div>
+    </article>`;
+  }).join('');
+
+  // 动画延迟通过 data-delay + CSS 变量设置，结构字符串里不写内联 style
+  document.querySelectorAll('.card').forEach(el => el.style.setProperty('--delay', el.dataset.delay + 'ms'));
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.pct-fill, .cape-fill').forEach(el => { el.style.width = el.dataset.width + '%'; });
+  });
+  renderOverview();
+}
+
+function updateQuoteDOM() {
+  INDEX_CONFIG.forEach(cfg => {
+    const q = state.quotes[cfg.eva];
+    if (!q) return;
+    const p = $('price-' + cfg.eva);
+    const c = $('change-' + cfg.eva);
+    const t = $('time-' + cfg.eva);
+    if (p) {
+      const next = fmtPrice(q.price, cfg);
+      const prev = p.dataset.val;
+      if (prev && prev !== next && !isNaN(parseFloat(prev)) && !isNaN(parseFloat(next))) {
+        const dir = parseFloat(next) > parseFloat(prev) ? 'flash-up' : 'flash-down';
+        p.classList.remove('flash-up', 'flash-down');
+        void p.offsetWidth;
+        p.classList.add(dir);
+      }
+      p.textContent = next;
+      p.dataset.val = next;
+    }
+    if (c) {
+      const cls = q.pct == null ? 'flat' : (q.pct > 0 ? 'up' : q.pct < 0 ? 'down' : 'flat');
+      const arrow = q.pct == null ? '' : (q.pct > 0 ? '▲' : q.pct < 0 ? '▼' : '—');
+      const txt = q.pct == null ? '--' : (q.pct > 0 ? '+' : '') + fmt2(q.pct) + '%';
+      c.className = 'quote-change ' + cls;
+      c.innerHTML = '<span class="arrow" aria-hidden="true">' + escapeHtml(arrow) + '</span><span>' + escapeHtml(txt) + '</span>';
+    }
+    if (t && q.time) t.textContent = (cfg.quoteNote || '行情') + ' · ' + q.time;
+  });
+}
+
+// 指标数字平滑过渡：最终值精确落盘，reduced-motion 下直接赋值
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tweenNumber(el, to, format) {
+  if (!el) return;
+  const from = el.dataset.num != null ? parseFloat(el.dataset.num) : 0;
+  el.dataset.num = to == null ? '' : String(to);
+  if (to == null || isNaN(to) || reducedMotion || from === to) {
+    el.textContent = format(to);
+    return;
+  }
+  const start = performance.now(), dur = 260;
+  function step(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - t, 3);
+    el.textContent = format(from + (to - from) * e);
+    if (t < 1) requestAnimationFrame(step);
+    else el.textContent = format(to);
+  }
+  requestAnimationFrame(step);
+}
+
+function renderOverview() {
+  const effs = INDEX_CONFIG.map(effectiveValuation).filter(e => e && e.pct != null);
+  const low = effs.filter(e => e.pct < 0.4).length;
+  const high = effs.filter(e => e.pct >= 0.6).length;
+  const pes = INDEX_CONFIG.map(c => {
+    const s = getSelf(c);
+    return s && s.pe != null ? s.pe : (state.valuation[c.eva] && state.valuation[c.eva].pe);
+  }).filter(p => p != null && p > 0 && p <= 200).sort((a, b) => a - b);
+  const median = pes.length ? (pes.length % 2 ? pes[(pes.length - 1) / 2] : (pes[pes.length / 2 - 1] + pes[pes.length / 2]) / 2) : null;
+  const pcts = effs.map(e => e.pct).filter(p => !isNaN(p));
+  const avgPct = pcts.length ? pcts.reduce((a, b) => a + b, 0) / pcts.length : null;
+
+  tweenNumber($('statCount'), INDEX_CONFIG.length, n => Math.round(n));
+  tweenNumber($('statLow'), low, n => Math.round(n));
+  tweenNumber($('statHigh'), high, n => Math.round(n));
+  tweenNumber($('statPE'), median, n => fmt2(n));
+  tweenNumber($('statTemp'), avgPct == null ? null : avgPct * 100, n => fmtPct(n, 1));
+}
+
+/* ---------- 标普500 买入通道（页尾紧凑版） ----------
+   场内溢价：腾讯行情实时（价格/IOPV/溢价 a[3]/a[77]/a[78]）；快照 sp500-channel.js 仅作行情未连时的兜底。
+   场外限购：invest-nav 日更快照（额度按日公布，无实时口径）。两个按钮切换，默认溢价表。 */
+function renderChannel() {
+  const d = window.SP500_CHANNEL;
+  const stamp = $('channelStamp'), summary = $('channelSummary');
+  const prem = $('channelPremium'), quota = $('channelQuota'), conclusion = $('channelConclusion');
+  if (!stamp || !summary || !prem || !quota || !conclusion) return;
+
+  if (!d) {
+    stamp.textContent = '未获取到';
+    summary.textContent = '标普500 场内溢价与场外限购：未获取到。';
+    prem.innerHTML = quota.innerHTML = '<div class="empty-state">未获取到</div>';
+    conclusion.textContent = '下单前请在购买渠道确认当天额度与实时溢价。仅供参考，不构成投资建议。';
+    return;
+  }
+  const esc = escapeHtml;
+  // 实时行情优先；取不到时才回落快照，并标注来源，绝不把旧快照冒充实时
+  const etfLive = [], etfSnap = [], liveTimes = [];
+  (Array.isArray(d.etf) ? d.etf : []).forEach(x => {
+    if (!x) return;
+    const q = state.channelQuotes[x.code];
+    if (q && q.premium != null && !isNaN(q.premium)) {
+      etfLive.push({ code: x.code, name: x.name, price: q.price, iopv: q.iopv, premium: q.premium, live: true });
+      if (q.time) liveTimes.push(q.time);
+    } else if (x.premium != null && !isNaN(x.premium)) {
+      etfSnap.push({ code: x.code, name: x.name, price: x.price, iopv: x.iopv, premium: x.premium, live: false });
+    }
+  });
+  const etfIsLive = etfLive.length > 0;
+  const etf = etfLive.concat(etfSnap).sort((a, b) => a.premium - b.premium);
+  const otc = Array.isArray(d.otc) ? d.otc.slice() : [];
+  const buyable = otc.filter(x => x.limit != null && x.limit > 0);
+  const paused = otc.filter(x => !(x.limit != null && x.limit > 0));
+  const limits = buyable.map(x => x.limit);
+  const maxLimit = limits.length ? Math.max(...limits) : null;
+  const minLimit = limits.length ? Math.min(...limits) : null;
+  const lowest = etf[0], highest = etf[etf.length - 1];
+
+  const liveStamp = etfIsLive
+    ? '溢价实时 · ' + (liveTimes[0] ? formatQuoteTime(liveTimes[0]) : '行情已连')
+    : '溢价快照 · 净值 ' + (d.navDate || '未获取到');
+  stamp.textContent = liveStamp + ' · 限购 ' + (d.quotaDate || '未获取到') + ' 快照';
+
+  const sp = INDEX_CONFIG.find(c => c.eva === 'SP500');
+  const eff = sp ? effectiveValuation(sp) : null;
+  const lv = evaLevel(eff);
+  const parts = [
+    lowest ? '场内溢价最低 ' + lowest.name + '（' + lowest.code + '）+' + fmt2(lowest.premium) + '%' : '场内溢价未获取到',
+    '场外 ' + otc.length + ' 只里 ' + buyable.length + ' 只能买，最高 ' + (maxLimit != null ? maxLimit + ' 元/日' : '未获取到'),
+    '标普500 估值' + lv.label + (eff && eff.pct != null ? '（' + fmtPct(eff.pct * 100, 1) + '）' : '')
+  ];
+  summary.textContent = parts.join('；') + '。';
+
+  const etfRows = etf.map(x => {
+    // 价格保留原始 3 位小数，保证「价 ÷ IOPV − 1」可逐项复核
+    const price = Number(x.price).toFixed(3), iopv = x.iopv != null ? Number(x.iopv).toFixed(4) : '未获取到';
+    const tip = x.iopv != null
+      ? esc(d.method + ' = ' + price + ' ÷ ' + iopv + ' − 1')
+      : '腾讯行情未给出 IOPV，溢价率直接取其公布值';
+    const src = x.live ? '实时' : '快照 ' + (d.navDate || '');
+    return '<tr><td>' + esc(x.name) + '<span class="cs-code">' + esc(x.code) + ' · 价 ' + price + ' / IOPV ' + iopv + ' · ' + esc(src) + '</span></td>' +
+           '<td><span class="cs-num ' + (x.premium >= 5 ? 'warn' : 'ok') + '" title="' + tip + '">+' + esc(fmt2(x.premium)) + '%</span></td></tr>';
+  }).join('');
+  const emptyRow = '<tr><td colspan="2">未获取到</td></tr>';
+
+  const otcSorted = otc.slice().sort((a, b) => (b.limit ?? -1) - (a.limit ?? -1));
+  const otcRows = otcSorted.map(x => {
+    const canBuy = x.limit != null && x.limit > 0;
+    const val = canBuy
+      ? '<span class="cs-num ok">' + Number(x.limit) + ' 元</span>'
+      : '<span class="cs-num muted">' + esc(x.status || '暂停申购') + '</span>';
+    return '<tr><td>' + esc(x.name) + '<span class="cs-code">' + esc(x.codes) + '</span></td><td>' + val + '</td></tr>';
+  }).join('');
+
+  prem.innerHTML = '<table class="cs-table"><caption class="sr-only">标普500 场内 ETF 溢价率，' + (etfIsLive ? '实时行情 ' + esc(liveTimes[0] || '') : '快照净值日 ' + esc(d.navDate)) + '</caption>' +
+    '<thead><tr><th scope="col">场内 ETF</th><th scope="col">溢价率</th></tr></thead><tbody>' +
+    (etfRows || emptyRow) + '</tbody></table>';
+  quota.innerHTML = '<table class="cs-table"><caption class="sr-only">标普500 场外基金单日申购限额，额度日 ' + esc(d.quotaDate) + '</caption>' +
+    '<thead><tr><th scope="col">场外基金</th><th scope="col">每天能买</th></tr></thead><tbody>' +
+    (otcRows || emptyRow) + '</tbody></table>';
+
+  let text = '操作结论：';
+  if (lowest && highest && buyable.length) {
+    text += '想大额买只能走场内，但要承担 +' + fmt2(lowest.premium) + '% ~ +' + fmt2(highest.premium) +
+            '% 的溢价；场外每天限 ' + minLimit + (minLimit !== maxLimit ? '–' + maxLimit : '') +
+            ' 元，只适合小额定投。';
+  } else {
+    text += '未获取到完整的溢价与额度数据，暂不给出通道比较。';
+  }
+  conclusion.textContent = text + (etfIsLive ? ' 溢价为实时行情、限购为日更快照' : ' 数据为快照非实时') + ' · 仅供参考，不构成投资建议。';
+}
+
+/* 两个按钮切换：溢价 / 限购，同一时刻只显示一张表 */
+const csSwitch = document.querySelector('.cs-switch');
+if (csSwitch) csSwitch.addEventListener('click', e => {
+  const btn = e.target.closest('.cs-btn');
+  if (!btn) return;
+  const panel = btn.dataset.panel;
+  document.querySelectorAll('.cs-btn').forEach(b => {
+    const on = b === btn;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('channelPremium').hidden = panel !== 'premium';
+  $('channelQuota').hidden = panel !== 'quota';
+});
+
+/* ---------- 事件 ---------- */
+$('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-pressed', 'false');
+  });
+  btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
+  state.filter = btn.dataset.group;
+  if (state.filter === '低估') {
+    state.sort = 'pct_asc'; $('sortSelect').value = 'pct_asc';
+  } else if (state.filter === '高估') {
+    state.sort = 'pct_desc'; $('sortSelect').value = 'pct_desc';
+  } else {
+    state.sort = 'default'; $('sortSelect').value = 'default';
+  }
+  render();
+});
+
+$('searchInput').addEventListener('input', e => { state.keyword = e.target.value.trim(); render(); });
+$('sortSelect').addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+$('refreshBtn').addEventListener('click', () => {
+  loadQuotes();
+  $('refreshBtn').classList.add('spinning');
+  setTimeout(() => $('refreshBtn').classList.remove('spinning'), 600);
+  state.nextQuote = QUOTE_INTERVAL / 1000;
+});
+
+/* ---------- 定时 ---------- */
+setInterval(() => {
+  state.nextQuote--;
+  if (state.nextQuote <= 0) {
+    loadQuotes();
+    state.nextQuote = QUOTE_INTERVAL / 1000;
+  }
+  $('countdown').textContent = state.nextQuote + 's 后刷新';
+}, 1000);
+
+setInterval(loadValuation, VAL_INTERVAL);
+
+/* ---------- 启动 ---------- */
+loadSnapshot();
+render();
+renderChannel();
+setLive('连接中', 'loading');
+loadQuotes();
+setTimeout(loadValuation, 600);
+
+/* ---------- 双主题：浅色默认、克制深色可选，localStorage 记忆 ---------- */
+(function initTheme() {
+  const KEY = 'INDEX_VAL_THEME';
+  const btn = $('themeBtn');
+  let theme = 'light';
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'dark' || saved === 'light') theme = saved;
+  } catch (e) { /* 隐私模式下不可写，保持默认浅色 */ }
+  function apply(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    if (btn) btn.title = t === 'dark' ? '当前深色，点击切换浅色' : '当前浅色，点击切换深色';
+  }
+  apply(theme);
+  if (btn) btn.addEventListener('click', () => {
+    theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(theme);
+    try { localStorage.setItem(KEY, theme); } catch (e) {}
+  });
+})();
+
+</script>
+</body>
+</html>

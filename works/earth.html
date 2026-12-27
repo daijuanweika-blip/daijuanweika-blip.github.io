@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ATLAS — Earth in motion · 可拖拽 3D 地球</title>
+<style>
+:root{--bg:#05080f;--ink:#eef6f4;--muted:#8ea09c;--mint:#8ff0c9;--gold:#ffd27a;--line:#ffffff1c;--glass:#0b141ccc}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#stage canvas:active{cursor:grabbing}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 66% 48%,transparent 0 38%,#02060c99 72%,#02060c 100%);z-index:2}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.06;z-index:3;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+header.top{position:fixed;z-index:6;inset:0 0 auto;height:66px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;background:linear-gradient(#05080fb0,transparent);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:11px;font-size:11px;font-weight:650;letter-spacing:.24em}
+.brand i{width:20px;height:20px;border:1px solid var(--mint);border-radius:50%;box-shadow:inset -4px -3px 8px #588e78,0 0 16px #9fffd344;position:relative}
+.brand i:after{content:"";position:absolute;left:50%;top:50%;width:22px;height:8px;border:1px solid #a6f0d077;border-radius:50%;transform:translate(-50%,-50%) rotate(-28deg)}
+.meta{font:9px Consolas,ui-monospace,monospace;letter-spacing:.18em;color:#8ea09a;display:flex;align-items:center;gap:8px}
+.meta:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 2.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.copy{position:fixed;z-index:5;left:5vw;top:50%;transform:translateY(-52%);max-width:min(32vw,400px);pointer-events:none}
+.kicker{font:10px Consolas,monospace;letter-spacing:.22em;color:var(--mint)}
+h1{font-size:clamp(46px,6.2vw,88px);font-weight:300;letter-spacing:-.06em;line-height:.96;margin:16px 0 18px}
+h1 span{color:var(--mint)}
+.copy p{font-size:13px;line-height:1.9;color:#a3b2ad;margin:0}
+.rule{width:42px;height:1px;background:#a6f0d088;margin:22px 0 14px}
+.coordinates{font:11px Consolas,monospace;color:#9fb0a9;letter-spacing:.08em}
+.coordinates b{color:var(--gold);font-weight:500}
+.hint{margin-top:8px;font-size:11px;color:#66756f;letter-spacing:.02em}
+footer.controls{position:fixed;z-index:6;left:0;right:0;bottom:0;min-height:64px;padding:10px 5vw;border-top:1px solid #ffffff14;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(transparent,#05080fc9 40%)}
+.instruction{font:10px Consolas,monospace;letter-spacing:.1em;color:#819089}
+.instruction b{color:#c4efdb;font-weight:400}
+.buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.buttons button{height:32px;border:1px solid #ffffff20;border-radius:18px;background:#ffffff08;padding:0 13px;color:#a5b2ab;font:10px Consolas,ui-monospace,monospace;letter-spacing:.06em;cursor:pointer;transition:.2s;white-space:nowrap}
+.buttons button:hover,.buttons button.active{border-color:#a6f0d888;background:#a6f0d015;color:#e2fff1}
+.buttons .play{width:34px;padding:0;border-radius:50%;font-size:12px}
+.loading{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#05080f;transition:opacity .5s;font:11px Consolas,monospace;letter-spacing:.2em;color:#9fb0a9;text-align:center;padding:20px}
+.loading.hide{opacity:0;pointer-events:none}
+.fail{color:#ffb4a2}
+.credit{position:fixed;z-index:4;right:5vw;bottom:82px;font:9px Consolas,monospace;letter-spacing:.08em;color:#5c6b66;text-align:right;line-height:1.7;pointer-events:none}
+@media(max-width:820px){
+  header.top{height:56px;padding:0 6vw}.meta{font-size:8px}
+  .copy{left:6vw;right:6vw;top:72px;transform:none;max-width:none}.kicker{font-size:9px}
+  h1{font-size:44px;margin:10px 0 8px}.copy p{font-size:11px;max-width:250px;line-height:1.75}.rule,.hint{display:none}
+  .coordinates{font-size:10px}
+  footer.controls{padding:8px 5vw 12px;justify-content:center}.instruction{display:none}
+  .credit{bottom:74px;right:5vw;font-size:8px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<header class="top">
+  <div class="brand"><i></i> ATLAS / REAL-TIME 3D EARTH</div>
+  <div class="meta">THREE.JS · WEBGL · OFFLINE READY</div>
+</header>
+
+<section class="copy">
+  <div class="kicker">01 — THE BLUE PLANET</div>
+  <h1>Our<br><span>Earth.</span></h1>
+  <p>同一颗星球，不同的视角。<br>按住拖动，亲手转动一颗真实的三维地球。</p>
+  <div class="rule"></div>
+  <div class="coordinates">视点中心 <b id="coords">24.48° N&nbsp; / &nbsp;118.08° E</b></div>
+  <div class="hint">滚轮 / 双指 = 缩放 · 拖动 = 转动 · 松手 = 缓慢自转</div>
+</section>
+
+<footer class="controls">
+  <div class="instruction"><b>DRAG</b> ROTATE &nbsp;·&nbsp; <b>SCROLL</b> ZOOM &nbsp;·&nbsp; <b>DOUBLE CLICK</b> RESET</div>
+  <div class="buttons">
+    <button class="active" data-view="earth">EARTH</button>
+    <button data-view="asia">ASIA</button>
+    <button data-view="europe">EUROPE</button>
+    <button data-view="africa">AFRICA</button>
+    <button data-view="americas">AMERICAS</button>
+    <button class="play" id="play" title="暂停自转" aria-label="暂停自转">❚❚</button>
+  </div>
+</footer>
+
+<div class="credit">蓝色弹珠 / NASA Blue Marble 2048<br>在线实时渲染 · 无需联网加载模型</div>
+<div class="loading" id="loading">正在点亮地球 …<br><span style="opacity:.55">LOADING PLANET</span></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+
+const $ = s => document.querySelector(s);
+const loading = $('#loading');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (e) {
+  loading.innerHTML = '<div class="fail">当前浏览器无法启用 WebGL，3D 地球打不开。<br>请换 Chrome / Edge 最新版，或在手机浏览器打开。</div>';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+$('#stage').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(innerWidth <= 820 ? 44 : 36, innerWidth / innerHeight, 0.1, 300);
+const CAM_HOME = new THREE.Vector3(0, 0.9, innerWidth <= 820 ? 5.2 : 4.6);
+camera.position.copy(CAM_HOME);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.rotateSpeed = 0.55;
+controls.zoomSpeed = 0.8;
+controls.enablePan = false;
+controls.minDistance = 2.35;
+controls.maxDistance = 7.5;
+controls.target.set(0, 0, 0);
+
+/* 星空 */
+(function stars(){
+  const N = 2600, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const r = 28 + Math.random() * 75, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+    pos[i*3] = r * Math.sin(p) * Math.cos(t);
+    pos[i*3+1] = r * Math.cos(p);
+    pos[i*3+2] = r * Math.sin(p) * Math.sin(t);
+    c.setHSL(0.52 + Math.random() * 0.14, 0.35 + Math.random() * 0.3, 0.55 + Math.random() * 0.42);
+    col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.92, depthWrite: false })));
+})();
+
+/* 灯光 */
+scene.add(new THREE.AmbientLight(0xbfd6ff, 0.34));
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.5);
+sun.position.set(4.2, 1.4, 3.6);
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x3c8dff, 0.75);
+rim.position.set(-4.5, -1.6, -3.2);
+scene.add(rim);
+
+const R = 1;
+const earthGroup = new THREE.Group();
+scene.add(earthGroup);
+
+const loader = new THREE.TextureLoader();
+const texBase = './textures/';
+const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
+const loadTex = (file, srgb) => new Promise((res, rej) => loader.load(texBase + file, t => {
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = maxAniso;
+  res(t);
+}, undefined, rej));
+
+Promise.all([
+  loadTex('earth_atmos_2048.jpg', true),
+  loadTex('earth_normal_2048.jpg', false),
+  loadTex('earth_specular_2048.jpg', false),
+  loadTex('earth_clouds_1024.png', true)
+]).then(([map, normalMap, specularMap, clouds]) => {
+  /* 地球本体 */
+  const earthMat = new THREE.MeshPhongMaterial({
+    map, normalMap, normalScale: new THREE.Vector2(0.85, 0.85),
+    specularMap, specular: new THREE.Color(0x6f97c9), shininess: 18,
+    emissive: new THREE.Color(0x0a1c33), emissiveMap: map, emissiveIntensity: 0.22
+  });
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 96), earthMat);
+  earthGroup.add(earth);
+
+  /* 云层 */
+  const cloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(R * 1.006, 72, 72),
+    new THREE.MeshPhongMaterial({ map: clouds, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  earthGroup.add(cloudMesh);
+
+  /* 大气辉光 */
+  const atmo = new THREE.Mesh(
+    new THREE.SphereGeometry(R * 1.085, 72, 72),
+    new THREE.ShaderMaterial({
+      vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `varying vec3 vN; void main(){ float i = pow(0.62 - dot(vN, vec3(0.0,0.0,1.0)), 3.4); gl_FragColor = vec4(0.36,0.7,1.0,1.0) * clamp(i,0.0,1.4); }`,
+      blending: THREE.AdditiveBlending, side: THREE.BackSide, transparent: true, depthWrite: false
+    })
+  );
+  earthGroup.add(atmo);
+
+  /* 城市标记（贴在地表） */
+  const cities = [
+    ['厦门', 24.48, 118.08], ['东京', 35.68, 139.69], ['上海', 31.23, 121.47],
+    ['巴黎', 48.86, 2.35], ['纽约', 40.71, -74.0], ['开罗', 30.04, 31.24], ['悉尼', -33.87, 151.21]
+  ];
+  const latLonToVec = (lat, lon, r = R) => {
+    const φ = lat * Math.PI / 180, λ = lon * Math.PI / 180;
+    return new THREE.Vector3(Math.cos(φ) * Math.cos(λ) * r, Math.sin(φ) * r, -Math.cos(φ) * Math.sin(λ) * r);
+  };
+  cities.forEach(([name, lat, lon]) => {
+    const p = latLonToVec(lat, lon, R * 1.012);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0115, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+    dot.position.copy(p);
+    earthGroup.add(dot);
+    // 标签
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+    const cx = cv.getContext('2d');
+    cx.font = '600 30px "PingFang SC","Microsoft YaHei",sans-serif';
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.shadowColor = 'rgba(0,0,0,.85)'; cx.shadowBlur = 8;
+    cx.fillStyle = '#fff3d6'; cx.fillText(name, 128, 34);
+    const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, transparent: true, depthTest: false, depthWrite: false }));
+    sp.position.copy(latLonToVec(lat, lon, R * 1.075));
+    sp.scale.set(0.3, 0.075, 1);
+    sp.renderOrder = 5;
+    earthGroup.add(sp);
+  });
+
+  /* 定位到亚洲/厦门朝向：默认视角面向东亚 */
+  earthGroup.userData.clouds = cloudMesh;
+  const defaultQ = quatFacing(24.48, 118.08);
+  earthGroup.quaternion.copy(defaultQ);
+
+  /* ===== 交互 ===== */
+  let auto = true, paused = false;
+  const playBtn = $('#play');
+  playBtn.onclick = () => { paused = !paused; playBtn.textContent = paused ? '▶' : '❚❚'; playBtn.title = paused ? '开启自转' : '暂停自转'; };
+
+  // 按钮定位
+  const views = { earth: [24.48, 118.08, 'EARTH'], asia: [35, 108, 'ASIA'], europe: [50, 12, 'EUROPE'], africa: [3, 22, 'AFRICA'], americas: [40, -100, 'AMERICAS'] };
+  let tween = null;
+  const camTo = CAM_HOME.clone();
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+    document.querySelector('.buttons .active')?.classList.remove('active');
+    b.classList.add('active');
+    const [lat, lon] = views[b.dataset.view];
+    tween = {
+      q0: earthGroup.quaternion.clone(), q1: quatFacing(lat, lon),
+      c0: camera.position.clone(), c1: camTo.clone(), t: 0, dur: 1.25
+    };
+    controls.enabled = false;
+  });
+  renderer.domElement.addEventListener('dblclick', () => {
+    tween = { q0: earthGroup.quaternion.clone(), q1: quatFacing(24.48, 118.08), c0: camera.position.clone(), c1: CAM_HOME.clone(), t: 0, dur: 1.0 };
+    controls.enabled = false;
+  });
+
+  // 初始化显示
+  loading.classList.add('hide');
+  updateCoords();
+
+  const clock = new THREE.Clock();
+  let coordAcc = 0;
+
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (tween) {
+      tween.t += dt / tween.dur;
+      const k = Math.min(1, tween.t), e = k < 0.5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+      earthGroup.quaternion.slerpQuaternions(tween.q0, tween.q1, e);
+      camera.position.lerpVectors(tween.c0, tween.c1, e);
+      camera.lookAt(0, 0, 0);
+      if (k >= 1) { tween = null; controls.enabled = true; }
+    } else if (!paused && !dragging) {
+      earthGroup.rotateOnWorldAxis(THREE.Object3D.DEFAULT_UP, dt * 0.045);
+    }
+    if (earthGroup.userData.clouds) earthGroup.userData.clouds.rotation.y += dt * 0.006;
+    controls.update();
+    renderer.render(scene, camera);
+    coordAcc += dt;
+    if (coordAcc > 0.1) { coordAcc = 0; updateCoords(); }
+  }
+
+  // 判断是否正在拖拽（拖拽时暂停自转）
+  let dragging = false;
+  renderer.domElement.addEventListener('pointerdown', () => dragging = true, { passive: true });
+  addEventListener('pointerup', () => dragging = false, { passive: true });
+  addEventListener('pointercancel', () => dragging = false, { passive: true });
+
+  function updateCoords() {
+    const camDir = camera.position.clone().normalize();
+    camDir.applyQuaternion(earthGroup.quaternion.clone().invert());
+    const lat = Math.asin(Math.max(-1, Math.min(1, camDir.y))) * 180 / Math.PI;
+    let lon = Math.atan2(-camDir.z, camDir.x) * 180 / Math.PI;
+    const ns = lat >= 0 ? 'N' : 'S', ew = lon >= 0 ? 'E' : 'W';
+    const el = $('#coords');
+    if (el) el.textContent = `${Math.abs(lat).toFixed(2)}° ${ns}  /  ${Math.abs(lon).toFixed(2)}° ${ew}`;
+  }
+
+  frame();
+}).catch(err => {
+  console.error(err);
+  loading.innerHTML = '<div class="fail">地球贴图载入失败：请检查 works/textures 目录下的 4 张贴图是否齐全。<br>' + (err && err.message ? err.message : '') + '</div>';
+});
+
+/* 计算：让地球表面 (lat, lon) 正对镜头 (+Z)，且北极朝上 */
+function quatFacing(lat, lon) {
+  const φ = lat * Math.PI / 180, λ = lon * Math.PI / 180;
+  const p = new THREE.Vector3(Math.cos(φ) * Math.cos(λ), Math.sin(φ), -Math.cos(φ) * Math.sin(λ)).normalize();
+  const up0 = new THREE.Vector3(0, 1, 0);
+  let up = up0.clone().addScaledVector(p, -up0.dot(p));
+  if (up.lengthSq() < 1e-6) up = new THREE.Vector3(0, 0, -p.y > 0 ? -1 : 1);
+  up.normalize();
+  const right = new THREE.Vector3().crossVectors(up, p).normalize();
+  const m = new THREE.Matrix4().makeBasis(right, up, p);
+  return new THREE.Quaternion().setFromRotationMatrix(m).invert();
+}
+
+/* 尺寸自适应 */
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (innerWidth <= 820) camera.fov = 44; else camera.fov = 36;
+  camera.updateProjectionMatrix();
+});
+</script>
+</body>
+</html>

@@ -244,6 +244,10 @@
   .float-sw{position:fixed;right:18px;bottom:18px;z-index:80;font-family:var(--mono);font-size:12px;letter-spacing:.04em;padding:9px 14px;color:var(--yl);background:rgba(5,2,12,.88);border:1px solid rgba(232,255,58,.5);clip-path:var(--cut);box-shadow:0 0 22px rgba(232,255,58,.18);transition:.2s}
   .float-sw:hover{background:var(--yl);color:#05020c;box-shadow:0 0 30px rgba(232,255,58,.6)}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.demo-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 14px;border:1px solid var(--cy,#22d3ee);border-radius:2px;color:var(--cy,#22d3ee);font:12px/1 Consolas,monospace;letter-spacing:.08em;text-decoration:none;background:#22d3ee10;transition:.2s}
+.demo-link:hover{background:var(--cy,#22d3ee);color:#041016;box-shadow:0 0 18px #22d3ee66}
+.demo-link.soon{border-color:#ffffff30;color:#7d8c9a;background:transparent;pointer-events:none}
+.card.demo{cursor:default}
 </style>
 </head>
 <body>
@@ -261,7 +265,8 @@
       <a href="#ops"><span>06</span>运营</a>
       <a href="#contact"><span>07</span>联系</a>
     </div>
-      </div>
+    <a class="sw" href="wa.html" title="切换到中国风 × 日系和风版">✿ 和风版</a>
+  </div>
 </nav>
 
 <header class="hero">
@@ -274,7 +279,7 @@
       <div class="term"><span id="typed"></span><i></i></div>
       <div class="cta">
         <a class="btn pri" href="#video">▶ 看《二十四帧》代码动效</a>
-        <a class="btn" href="#web">网页作品 / 8 个案例</a>
+        <a class="btn" href="#web">网页作品 / 7 个案例</a>
         <a class="btn" href="#contact">建立连接</a>
       </div>
       <div class="hero-stats">
@@ -438,7 +443,7 @@
         <h2>网页作品：会设计，也会把设计<em>做成网页</em></h2>
         <p>纯 HTML / CSS / JavaScript 手写，本地字体与素材，无外部依赖 —— 双击即可离线打开。</p>
       </div>
-      <div class="num">8 WORKS · 15 LOCAL</div>
+      <div class="num">7 WORKS · LIVE DEMO</div>
     </div>
     <div class="sec-line"></div>
     <div class="web-hero reveal">
@@ -448,6 +453,7 @@
           <h3>艾拉府邸 Maison Élara · 酒店品牌官网</h3>
           <div class="sub">按设计稿 1:1 还原：全屏 Hero、双语排版、专题卡片、预订入口</div>
           <div class="tags"><span class="tg">网页设计</span><span class="tg g">HTML + CSS + JS</span><span class="tg o">品牌官网</span></div>
+          <a class="demo-link" href="works/elara/" target="_blank" rel="noopener">打开演示 ↗</a>
         </div>
       </div>
       <div class="card">
@@ -456,6 +462,7 @@
           <h3>琉璃 · 角色设定集</h3>
           <div class="sub">给小说角色做的「角色资产说明书」：视觉锚点、配色锁定、三视图、表情集、场景规划</div>
           <div class="tags"><span class="tg">内容型页面</span><span class="tg g">角色资产</span></div>
+          <a class="demo-link" href="works/ruri.html" target="_blank" rel="noopener">打开演示 ↗</a>
         </div>
       </div>
     </div>
@@ -466,6 +473,7 @@
         <div class="body">
           <h3>FLUID UI · 流体界面觉醒</h3>
           <div class="sub">10 秒概念动效（Canvas 2D / 600 帧），可导出 1080p 视频做片头</div>
+          <a class="demo-link" href="works/fluid.html" target="_blank" rel="noopener">打开演示 ↗</a>
         </div>
       </div>
       <div class="card reveal">
@@ -473,6 +481,7 @@
         <div class="body">
           <h3>宽基指数估值看板</h3>
           <div class="sub">单文件 81KB · 15 只宽基 PE/PB 近 10 年分位 + 实时行情</div>
+          <a class="demo-link" href="works/valuation.html" target="_blank" rel="noopener">打开演示 ↗</a>
         </div>
       </div>
       <div class="card reveal">
@@ -480,20 +489,15 @@
         <div class="body">
           <h3>NEXUS · 数据分析台</h3>
           <div class="sub">深色数据可视化界面</div>
+          <a class="demo-link" href="works/nexus.html" target="_blank" rel="noopener">打开演示 ↗</a>
         </div>
       </div>
       <div class="card reveal">
         <div class="shot"><img src="assets/web-atlas.png" alt="ATLAS · Our Earth"></div>
         <div class="body">
           <h3>ATLAS · Our Earth</h3>
-          <div class="sub">可拖拽的 3D 地球：旋转 / 缩放 / 按大洲定位，纯前端实时轨道视图</div>
-        </div>
-      </div>
-      <div class="card reveal wide2">
-        <div class="shot"><img src="assets/web-courtyard.png" alt="庭院四季交互"></div>
-        <div class="body">
-          <h3>庭院四季交互</h3>
-          <div class="sub">3D 庭院小游戏：第一人称走动、敲钟、按季节寻物，单文件 30KB</div>
+          <div class="sub">真 · WebGL 3D 地球（Three.js）：可拖拽旋转 / 滚轮缩放 / 按大洲定位 / 实时经纬度</div>
+          <a class="demo-link" href="works/earth.html" target="_blank" rel="noopener">打开演示 ↗</a>
         </div>
       </div>
       <div class="card reveal ch" style="grid-column:span 3">

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>艾拉府邸 — 生活之粹</title>
+<link href="fonts/local.css" rel="stylesheet">
+<style>
+:root{--ink:#121212;--paper:#F9F8F6;--gold:#D9B679;--gold-deep:#B0905A;--muted:#9A9A9A;--line:#303030;
+--serif:'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,serif;
+--sans:'Noto Sans SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ink);color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#viewport{width:100%;overflow:hidden}
+#site{position:relative;width:1440px;height:7080px;background:var(--ink);transform-origin:0 0;margin:0 auto}
+.serif{font-family:var(--serif);font-weight:400}
+a{color:inherit;text-decoration:none}
+button{font:inherit;border:0;cursor:pointer}
+
+/* ---------- 01 首屏 ---------- */
+.hero{position:absolute;left:0;top:0;width:1440px;height:1000px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,18,18,.28) 0%,rgba(18,18,18,0) 42%,rgba(18,18,18,.55) 74%,#121212 100%)}
+.hero-content{position:absolute;left:0;top:0;width:1440px;text-align:center}
+.hero-title{margin:0;padding-top:262px;font-size:96px;line-height:1.1;letter-spacing:.1em;color:#fff}
+.hero-sub{margin:34px auto 0;max-width:820px;font-size:20px;line-height:1.7;color:#F1EEEA;font-weight:300;letter-spacing:.06em}
+.hero-actions{margin-top:44px;display:flex;justify-content:center;align-items:center;gap:40px}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 30px;border-radius:23px;background:var(--gold);color:#1A1A1A;font-size:12px;font-weight:500;letter-spacing:1.5px;transition:transform .25s,background .25s}
+.pill:hover{background:#E5C590;transform:translateY(-2px)}
+.film-link{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:1.5px;color:#F9F8F6;background:none;padding:0}
+.film-link svg{width:14px;height:14px}
+
+/* ---------- 臻选系列 ---------- */
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:500;letter-spacing:2px}
+.eyebrow .rule{width:24px;height:1px;background:var(--gold);display:inline-block}
+.eyebrow.dark{color:var(--gold)}
+.eyebrow.light{color:var(--gold-deep)}
+.sec-head{position:absolute;left:80px;top:1058px;width:1280px}
+.sec-head .eyebrow{position:absolute;left:0;top:0}
+.sec-head h2{margin:34px 0 0;font-size:44px;line-height:1.2;color:var(--paper);letter-spacing:.04em}
+.sec-head p{position:absolute;right:0;top:54px;width:410px;margin:0;font-size:14px;line-height:1.8;color:#A8A8A8}
+.col-card{position:absolute;top:1252px;width:296px}
+.col-card img{width:100%;display:block;border-radius:6px;object-fit:cover}
+.col-card .cap{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.col-card .cap span{font-size:20px;color:var(--paper);letter-spacing:.06em}
+.col-card .cap svg{width:16px;height:16px;transition:transform .2s}
+.col-card:hover .cap svg{transform:translateX(4px)}
+
+/* ---------- 02 理念 ---------- */
+.philosophy{position:absolute;left:0;top:1986px;width:1440px;height:826px;background:var(--paper);text-align:center;color:var(--ink)}
+.philosophy .eyebrow{position:absolute;left:50%;transform:translateX(-50%);top:158px;white-space:nowrap}
+.philosophy h2{margin:0;position:absolute;left:100px;top:238px;width:1240px;font-size:64px;line-height:1.3;letter-spacing:.04em}
+.philosophy p{margin:0;position:absolute;left:220px;top:580px;width:1000px;font-size:14px;line-height:2;color:#7A7A7A;letter-spacing:.04em}
+
+/* ---------- 03 甄选体验 ---------- */
+.experiences{position:absolute;left:0;top:2812px;width:1440px;height:1572px;background:var(--ink)}
+.experiences .eyebrow{position:absolute;left:50%;transform:translateX(-50%);top:158px;white-space:nowrap}
+.experiences h2{margin:0;position:absolute;left:0;top:208px;width:1440px;text-align:center;font-size:48px;line-height:1.2;letter-spacing:.05em}
+.exp-photo{position:absolute;border-radius:4px;overflow:hidden}
+.exp-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.exp-meta{position:absolute;left:80px;top:890px;width:405px}
+.exp-meta h3{margin:0;font-size:22px;color:var(--paper);letter-spacing:.05em}
+.exp-meta p{margin:8px 0 0;font-size:12px;color:#8A8A8A;letter-spacing:.06em}
+.benefit{position:absolute;top:1037px;width:296px;height:369px;border:1px solid #303030;border-radius:2px;padding:40px 24px}
+.benefit .icon{width:24px;height:24px;display:block}
+.benefit h3{margin:126px 0 0;font-size:22px;color:var(--paper);letter-spacing:.05em}
+.benefit p{margin:12px 0 0;font-size:13px;line-height:1.8;color:#9A9A9A}
+
+/* ---------- 04 生活志 ---------- */
+.journal{position:absolute;left:0;top:4384px;width:1440px;height:1129px;background:var(--paper);color:var(--ink)}
+.journal .eyebrow{position:absolute;left:80px;top:158px}
+.journal h2{margin:0;position:absolute;left:80px;top:205px;font-size:48px;line-height:1.2;letter-spacing:.04em}
+.j-card{position:absolute;top:352px;width:405px}
+.j-card img{width:405px;height:507px;object-fit:cover;display:block;border-radius:2px}
+.j-card .cat{margin-top:26px;font-size:10px;font-weight:600;letter-spacing:2px;color:var(--gold-deep)}
+.j-card h3{margin:8px 0 0;font-size:20px;line-height:1.4;letter-spacing:.02em}
+.j-card a{display:inline-block;margin-top:10px;font-size:12px;color:#8A8A8A;text-decoration:underline;text-underline-offset:3px}
+.j-card a:hover{color:var(--ink)}
+
+/* ---------- 05 加入圈层 ---------- */
+.circle{position:absolute;left:0;top:5513px;width:1440px;height:642px;background:#313131;text-align:center}
+.circle h2{margin:0;position:absolute;left:0;top:130px;width:1440px;font-size:56px;line-height:1.2;letter-spacing:.08em}
+.circle p{margin:0;position:absolute;left:200px;top:245px;width:1040px;font-size:14px;line-height:2;color:#B8B8B8;letter-spacing:.04em}
+.circle form{position:absolute;left:470px;top:346px;width:498px;height:46px;display:flex;align-items:center;justify-content:space-between}
+.circle input{position:absolute;left:0;bottom:0;width:340px;height:42px;background:transparent;border:0;border-bottom:1px solid #737373;color:#fff;font-size:13px;outline:none}
+.circle input::placeholder{color:#B8B8B8}
+.circle input:focus{border-bottom-color:var(--gold)}
+.circle button{position:absolute;right:0;top:0}
+.circle .ok{position:absolute;left:0;top:62px;width:498px;font-size:12px;color:var(--gold);text-align:left;opacity:0;transition:opacity .25s}
+.circle .ok.show{opacity:1}
+
+/* ---------- 06 口碑与页脚 ---------- */
+.reviews{position:absolute;left:0;top:6027px;width:1440px;height:490px}
+.rev-card{position:absolute;top:0;background:#FDFCFB;border-radius:4px;overflow:hidden;color:var(--ink)}
+.rev-card .top{height:270px;padding:34px 40px}
+.rev-card .photo{height:194px;overflow:hidden}
+.rev-card .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.rev-brand{display:flex;align-items:center;gap:10px}
+.rev-brand svg{width:22px;height:22px;display:block}
+.rev-brand span{font-size:21px;font-weight:700;color:#1769AA;letter-spacing:.04em}
+.rev-brand .support{font-size:15px;letter-spacing:3px;color:#1A1A1A}
+.rev-score{display:flex;align-items:center;gap:24px;margin-top:14px}
+.rev-score strong{font-size:64px;line-height:1;font-weight:400}
+.rev-score .stars{display:flex;gap:5px}
+.rev-score .stars svg{width:34px;height:34px}
+.rev-card .desc{margin:16px 0 0;font-size:14px;line-height:1.7;color:#6A6A6A}
+.footer{position:absolute;left:0;top:6491px;width:1440px;height:589px;background:var(--ink)}
+.footer .brand{position:absolute;left:80px;top:150px;font-size:32px;color:var(--paper);letter-spacing:.12em}
+.footer .about{position:absolute;left:80px;top:216px;width:500px;font-size:13px;line-height:1.8;color:#9A9A9A}
+.footer .social{position:absolute;left:80px;top:322px;font-size:11px;font-weight:500;letter-spacing:2px;color:var(--gold);display:flex;gap:26px}
+.footer .social a:hover{color:#E5C590}
+.footer .col{position:absolute;top:150px}
+.footer .col h4{margin:0;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--paper)}
+.footer .col ul{list-style:none;margin:18px 0 0;padding:0;font-size:13px;line-height:1.95;color:#9A9A9A}
+.footer .col a:hover{color:var(--paper)}
+.footer .copy{position:absolute;left:80px;top:457px;font-size:11px;color:#8A8A8A}
+.footer .legal{position:absolute;right:80px;top:457px;font-size:11px;color:#8A8A8A;display:flex;gap:28px}
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="site">
+
+  <!-- 01 首屏 -->
+  <section class="hero">
+    <img src="assets/hero.png" alt="艾拉府邸海滨别墅暮色">
+    <div class="hero-fade"></div>
+    <div class="hero-content">
+      <h1 class="hero-title serif">生活之粹</h1>
+      <p class="hero-sub">以甄选服饰、静谧空间与治愈旅程，<br>诠释有心生活的艺术。</p>
+      <div class="hero-actions">
+        <a class="pill" href="#collections">探索臻选系列</a>
+        <button class="film-link" type="button" id="filmBtn">
+          <svg viewBox="0 0 14 14" fill="none"><path d="M3 1.5L12 7L3 12.5V1.5Z" stroke="#F9F8F6" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          观赏品牌影片
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 臻选系列 -->
+  <div class="sec-head" id="collections">
+    <div class="eyebrow light"><span class="rule"></span>臻选系列</div>
+    <h2 class="serif">一以贯之的美学</h2>
+    <p>四大品类，同一种生活哲学。从生丝的触感，到陶器的弧度。</p>
+  </div>
+
+  <a class="col-card" style="left:80px" href="#journal">
+    <img src="assets/card_fashion.png" alt="高定服饰">
+    <div class="cap"><span class="serif">高定服饰</span><svg viewBox="0 0 16 16" fill="none"><path d="M2 8H13M9 4L13 8L9 12" stroke="#D9B679" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="col-card" style="left:408px" href="#journal">
+    <img src="assets/card_home.png" alt="府邸家居">
+    <div class="cap" style="margin-top:18px"><span class="serif">府邸家居</span><svg viewBox="0 0 16 16" fill="none"><path d="M2 8H13M9 4L13 8L9 12" stroke="#D9B679" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="col-card" style="left:736px" href="#journal">
+    <img src="assets/card_escapes.png" alt="艾拉逸旅">
+    <div class="cap"><span class="serif">艾拉逸旅</span><svg viewBox="0 0 16 16" fill="none"><path d="M2 8H13M9 4L13 8L9 12" stroke="#D9B679" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="col-card" style="left:1064px" href="#journal">
+    <img src="assets/card_wellness.png" alt="悦养身心">
+    <div class="cap" style="margin-top:18px"><span class="serif">悦养身心</span><svg viewBox="0 0 16 16" fill="none"><path d="M2 8H13M9 4L13 8L9 12" stroke="#D9B679" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+
+  <!-- 02 我们的理念 -->
+  <section class="philosophy">
+    <div class="eyebrow light"><span class="rule"></span>我们的理念</div>
+    <h2 class="serif">我们相信，美藏于<br>细节的克制与<br>材质的本真之中。</h2>
+    <p>艾拉府邸诞生于这样的愿望：让外在的居所与内在的心境彼此和谐。<br>我们制作的每一件器物、设计的每一处空间、呈献的每一段旅程，<br>皆是对有意生活的探索。</p>
+  </section>
+
+  <!-- 03 甄选体验 -->
+  <section class="experiences">
+    <div class="eyebrow dark"><span class="rule"></span>甄选体验</div>
+    <h2 class="serif">越过寻常之境</h2>
+    <div class="exp-photo" style="left:80px;top:352px;width:405px;height:511px"><img src="assets/mara_clean.png" alt="马拉秘境"></div>
+    <div class="exp-photo" style="left:517px;top:352px;width:843px;height:600px"><img src="assets/colonnade.png" alt="静谧回廊"></div>
+    <div class="exp-meta">
+      <h3 class="serif">马拉秘境</h3>
+      <p>肯尼亚 · 2025 年启幕</p>
+    </div>
+
+    <div class="benefit" style="left:80px">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="7.5" cy="10.5" r="3.5" stroke="#D9B679" stroke-width="1.3"/><path d="M10.2 13L19 21.5M15.5 17.5L17.5 15.5M18 20L20 18" stroke="#D9B679" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <h3 class="serif">优先礼遇</h3>
+      <p>限量系列私享预览、工坊新品优先选购，以及会员专属雅集邀约。</p>
+    </div>
+    <div class="benefit" style="left:408px">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#D9B679" stroke-width="1.3"/><path d="M15.5 8.5L13.5 13.5L8.5 15.5L10.5 10.5L15.5 8.5Z" stroke="#D9B679" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <h3 class="serif">定制旅程</h3>
+      <p>全球甄选定制之旅，从京都町屋到托斯卡纳庄园，以低调细致与在地洞见悉心安排。</p>
+    </div>
+    <div class="benefit" style="left:736px">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M8.5 3.5L12 5.5L15.5 3.5L20 6.5L17.5 10L16 9.2V20H8V9.2L6.5 10L4 6.5L8.5 3.5Z" stroke="#D9B679" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <h3 class="serif">私人甄选</h3>
+      <p>专属造型与衣橱规划，配以私人礼宾，照拂旅行、居家与各类需求。</p>
+    </div>
+    <div class="benefit" style="left:1064px">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#D9B679" stroke-width="1.3"/><path d="M9 9L15 15M15 9L9 15" stroke="#D9B679" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <h3 class="serif">私密雅集</h3>
+      <p>会员专享晚宴、季节预览与私享沙龙，为相遇与静谈而设。</p>
+    </div>
+  </section>
+
+  <!-- 04 生活志 -->
+  <section class="journal" id="journal">
+    <div class="eyebrow light"><span class="rule"></span>生活志</div>
+    <h2 class="serif">匠心与文化故事</h2>
+    <article class="j-card" style="left:80px">
+      <img src="assets/journal_zen.png" alt="京都粗野主义建筑">
+      <div class="cat">建筑</div>
+      <h3 class="serif">静默之中：京都的粗野主义隐居之所</h3>
+      <a href="#circle">阅读文章</a>
+    </article>
+    <article class="j-card" style="left:517px">
+      <img src="assets/journal_weave.png" alt="安第斯织工">
+      <div class="cat">织物</div>
+      <h3 class="serif">安第斯山脉最后的织工</h3>
+      <a href="#circle">阅读文章</a>
+    </article>
+    <article class="j-card" style="left:955px">
+      <img src="assets/journal_tea.png" alt="晨间茶席">
+      <div class="cat">疗愈</div>
+      <h3 class="serif">晨间仪式：一场关于光的研习</h3>
+      <a href="#circle">阅读文章</a>
+    </article>
+  </section>
+
+  <!-- 05 加入圈层 -->
+  <section class="circle" id="circle">
+    <h2 class="serif">加入会员圈层</h2>
+    <p>订阅以优先获取限量工坊新品、私密旅程邀约，<br>以及每月一期的生活随笔。</p>
+    <form id="subForm">
+      <input type="email" id="email" placeholder="电子邮箱" aria-label="电子邮箱" required>
+      <button class="pill" type="submit">立即订阅</button>
+      <div class="ok" id="subOk">感谢订阅，您的入会邀约即将送达。</div>
+    </form>
+  </section>
+
+  <!-- 06 口碑 -->
+  <section class="reviews">
+    <div class="rev-card" style="left:80px;width:780px">
+      <div class="top">
+        <div class="rev-brand">
+          <svg viewBox="0 0 22 22" fill="none"><path d="M2 6L19 2L11 19L2 6Z" fill="#E97325"/><path d="M11 19L19 2L14 12L11 19Z" fill="#2A9D8F"/></svg>
+          <span>顾客点评</span>
+        </div>
+        <div class="rev-score">
+          <strong class="serif">4.7</strong>
+          <div class="stars">
+            <svg viewBox="0 0 40 40"><path d="M20 3L25.2 14.2L37.5 15.6L28.3 24.1L30.8 36.2L20 30.1L9.2 36.2L11.7 24.1L2.5 15.6L14.8 14.2L20 3Z" fill="#F5A623"/></svg>
+            <svg viewBox="0 0 40 40"><path d="M20 3L25.2 14.2L37.5 15.6L28.3 24.1L30.8 36.2L20 30.1L9.2 36.2L11.7 24.1L2.5 15.6L14.8 14.2L20 3Z" fill="#F5A623"/></svg>
+            <svg viewBox="0 0 40 40"><path d="M20 3L25.2 14.2L37.5 15.6L28.3 24.1L30.8 36.2L20 30.1L9.2 36.2L11.7 24.1L2.5 15.6L14.8 14.2L20 3Z" fill="#F5A623"/></svg>
+            <svg viewBox="0 0 40 40"><path d="M20 3L25.2 14.2L37.5 15.6L28.3 24.1L30.8 36.2L20 30.1L9.2 36.2L11.7 24.1L2.5 15.6L14.8 14.2L20 3Z" fill="#F5A623"/></svg>
+            <svg viewBox="0 0 40 40"><path d="M20 3L25.2 14.2L37.5 15.6L28.3 24.1L30.8 36.2L20 30.1L9.2 36.2L11.7 24.1L2.5 15.6L14.8 14.2L20 3Z" fill="#F5A623" opacity=".45"/></svg>
+          </div>
+        </div>
+        <p class="desc">独立评价平台综合评分</p>
+      </div>
+      <div class="photo"><img src="assets/review_zen.png" alt="禅意庭院"></div>
+    </div>
+
+    <div class="rev-card" style="left:893px;width:467px">
+      <div class="top">
+        <div class="rev-brand">
+          <svg viewBox="0 0 28 28" fill="none"><rect x="1" y="1" width="26" height="26" rx="6" fill="#286EFC"/><path d="M7 9V18M11 7V20M15 7V20M19 9V18M22 11V16" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span class="support">服务口碑</span>
+        </div>
+        <div class="rev-score"><strong class="serif">98.9%</strong></div>
+        <p class="desc">基于 1500 余次服务对话的平均满意度</p>
+      </div>
+      <div class="photo"><img src="assets/review_weave.png" alt="手工织造"></div>
+    </div>
+  </section>
+
+  <!-- 07 页脚 -->
+  <footer class="footer">
+    <div class="brand serif">艾拉府邸</div>
+    <p class="about">一家致力于有心生活、匠心工艺与生活之美的<br>国际生活方式机构。</p>
+    <div class="social"><a href="#circle">微信</a><a href="#circle">小红书</a><a href="#journal">生活志</a></div>
+    <div class="col" style="left:940px;width:130px"><h4>工坊</h4><ul><li><a href="#collections">服饰</a></li><li><a href="#collections">器物</a></li><li><a href="#collections">香氛</a></li><li><a href="#collections">养护</a></li></ul></div>
+    <div class="col" style="left:1085px;width:160px"><h4>逸旅</h4><ul><li><a href="#collections">旗下府邸</a></li><li><a href="#collections">会员旅程</a></li><li><a href="#collections">私人包机</a></li><li><a href="#circle">咨询预约</a></li></ul></div>
+    <div class="col" style="left:1260px;width:140px"><h4>府邸</h4><ul><li><a href="#journal">品牌故事</a></li><li><a href="#journal">可持续发展</a></li><li><a href="#journal">合作事宜</a></li><li><a href="#circle">联系我们</a></li></ul></div>
+    <div class="copy">© 2024 艾拉府邸。保留所有权利。</div>
+    <div class="legal"><a href="#circle">隐私政策</a><a href="#circle">服务条款</a></div>
+  </footer>
+
+</div>
+</div>
+<script>
+(function(){
+  var site=document.getElementById('site'), vp=document.getElementById('viewport');
+  function fit(){
+    var s=Math.min(1,window.innerWidth/1440);
+    site.style.transform='scale('+s+')';
+    vp.style.height=(7080*s)+'px';
+  }
+  fit(); window.addEventListener('resize',fit);
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.querySelector(a.getAttribute('href'));
+      if(!t)return; e.preventDefault();
+      var s=Math.min(1,window.innerWidth/1440);
+      window.scrollTo({top:t.offsetTop*s,behavior:'smooth'});
+    });
+  });
+  document.getElementById('filmBtn').addEventListener('click',function(){
+    window.scrollTo({top:2812*Math.min(1,window.innerWidth/1440),behavior:'smooth'});
+  });
+  document.getElementById('subForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    document.getElementById('subOk').classList.add('show');
+    document.getElementById('email').value='';
+  });
+})();
+</script>
+</body>
+</html>
