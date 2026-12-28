@@ -221,6 +221,11 @@ footer.contact .item b{display:inline-block;font:10px var(--mono);letter-spacing
   .sec-head{flex-direction:column;align-items:flex-start}
   .card .body{padding:20px 18px}
 }
+  .vert{display:grid;grid-template-columns:400px 1fr;align-items:stretch}
+  .vert .vm{border-bottom:0;border-right:1px solid var(--line);padding:16px;display:flex;justify-content:center;align-items:center;background:#120f0c}
+  .vert .vm video{width:auto;height:100%;max-height:640px;max-width:100%;object-fit:contain}
+  .vert .body{display:flex;flex-direction:column;justify-content:center}
+  @media(max-width:900px){.vert{grid-template-columns:1fr}.vert .vm{border-right:0;border-bottom:1px solid var(--line)}.vert .vm video{width:100%;max-height:70vh}}
 </style>
 </head>
 <body>
@@ -274,7 +279,7 @@ footer.contact .item b{display:inline-block;font:10px var(--mono);letter-spacing
       <div class="hanko">和 汉 作 品 集</div>
       <figure class="print"><img src="assets/web-elara.png" alt="艾拉府邸官网"><figcaption>MAISON ÉLARA · 品牌官网</figcaption></figure>
       <figure class="print"><img src="assets/web-ruri.png" alt="琉璃角色设定集"><figcaption>琉璃 · 角色设定集</figcaption></figure>
-      <figure class="print"><img src="assets/ai-w3d-2.jpg" alt="Web知识局"><figcaption>《二十四帧》· 代码动效</figcaption></figure>
+      <figure class="print"><img src="assets/ai-abyss-poster.jpg" alt="《渊·一万米》竖屏代码短片"><figcaption>《二十四帧》· 代码动效</figcaption></figure>
     </div>
   </div>
 </header>
@@ -321,7 +326,7 @@ footer.contact .item b{display:inline-block;font:10px var(--mono);letter-spacing
         <h2>AI 视频与<em>代码动效</em></h2>
         <p>从脚本、分镜、提示词到逐帧渲染、配乐与混音，一个人跑完整条链路。视频直接点开就能播。</p>
       </div>
-      <div class="num">5 PROJECTS · 10 VIDEOS</div>
+      <div class="num">5 PROJECTS · 7 VIDEOS</div>
     </div>
     <div class="divider"><i>✦</i></div>
     <div class="stack">
@@ -330,8 +335,8 @@ footer.contact .item b{display:inline-block;font:10px var(--mono);letter-spacing
         <div class="body">
           <h3>《一弧 · 万界》ONE ARC · ALL WORLDS</h3>
           <div class="sub">代码电影短片 · 1920×1080 · 24fps · 24 秒 / 576 帧 · 8 幕一镜到底 · 0 帧来自视频模型</div>
-          <p class="desc">八幕文明共用同一条弧线：星沙·起源 → 爱琴·秩序 → 雨林·天历 → 齿轮·蒸汽 → 霓虹·都会 → 芯片·脉络 → 星环·问天 → 万界·一弧。全片由 WebGL / GLSL 片元着色器逐帧计算，Python（moderngl + Pillow）离线渲染 576 帧并叠加电影辉光与排版，numpy 纯合成原创配乐；圆形虹膜转场、逐词衬线字幕，无任何实拍与 AI 视频模型画面。</p>
-          <div class="tags"><span class="tg g">GLSL 着色器</span><span class="tg">moderngl 逐帧渲染</span><span class="tg o">numpy 代码配乐</span><span class="tg n">24s · 8 幕 · 0 视频模型帧</span></div>
+          <p class="desc">八幕文明共用同一条弧线：星沙·起源 → 爱琴·秩序 → 雨林·天历 → 齿轮·蒸汽 → 霓虹·都会 → 芯片·脉络 → 星环·问天 → 万界·一弧。全片由 WebGL / GLSL 片元着色器逐帧计算，Python（moderngl + Pillow）离线渲染 576 帧，并叠加电影辉光、变形宽银幕拉丝、冲击变焦与微震、漂浮尘埃粒子、分裂色调色；配乐为 80 BPM 原创混合配器（super-saw pad、16 分琶音、脉冲贝斯、kick/snare/hat、太鼓、braam 与卷积混响），无任何实拍与 AI 视频模型画面。</p>
+          <div class="tags"><span class="tg g">GLSL 着色器</span><span class="tg">moderngl 逐帧渲染</span><span class="tg o">80 BPM 原创配乐</span><span class="tg n">24s · 8 幕 · 0 视频模型帧</span></div>
         </div>
       </div>
 
@@ -345,38 +350,23 @@ footer.contact .item b{display:inline-block;font:10px var(--mono);letter-spacing
         </div>
       </div>
 
-      <div class="card reveal">
-        <div class="vs">
-          <figure><video controls playsinline preload="metadata" poster="assets/ai-w3d-2.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SGMQbelTpoQpG7x2wkNcjviQnof"></video><figcaption>三维电影版 · 15s</figcaption></figure>
-          <figure><video controls playsinline preload="metadata" poster="assets/ai-wfilm-1.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M7bCbpCyBonaGOxZay4c4Ixenfe"></video><figcaption>电影动效版 · 15s</figcaption></figure>
-          <figure><video controls playsinline preload="metadata" poster="assets/ai-wfast-1.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T8G2bFMTCoy58Vxo74BcUeM4nkf"></video><figcaption>高动感版 · 15s</figcaption></figure>
-        </div>
+      <div class="card reveal vert">
+        <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-abyss-poster.jpg" src="assets/ai-abyss.mp4"></video></div>
         <div class="body">
-          <h3>《Web知识局》：把「网页是怎么显示出来的」做成 15 秒知识短片</h3>
-          <div class="sub">选题脚本 → 分镜 → 提示词 → Remotion 代码逐帧渲染 → 字幕配乐 → 1080p 导出</div>
-          <p class="desc">做了 4 个版本：三维电影版（22.3MB）/ 电影动效版（9.6MB）/ 高动感版（6.8MB）/ 从代码到画面（2.5MB），均为 15 秒 16:9。</p>
-          <div class="tags"><span class="tg">AI 视频</span><span class="tg g">Remotion 代码动效</span><span class="tg o">知识可视化</span><span class="tg n">分镜 · 提示词</span></div>
+          <h3>《渊 · 一万米》ABYSS · 10,000 M</h3>
+          <div class="sub">代码短片 · 1080×1920 竖屏 9:16 · 30fps · 15 秒 / 450 帧 · 5 幕 · 0 帧来自视频模型</div>
+          <p class="desc">跟着一条下潜线从风暴海面落到万米海底：月光与雨幕 → 百米神光与鱼群 → 千米发光水母 → 四千米巨鲸剪影 → 万米热泉与一粒仍亮着的光。GLSL 片元着色器逐帧计算（体积光、SDF 鲸鱼、触手摆动、热泉粒子），moderngl 离线渲染 450 帧，numpy 合成原创深海配乐（次低音、声呐钟、鲸歌、气泡）；右侧深度标尺从 0 推到 10,000 米，全程 0 帧来自视频模型。</p>
+          <div class="tags"><span class="tg g">GLSL 片元着色器</span><span class="tg">9:16 竖屏</span><span class="tg o">numpy 原创配乐</span><span class="tg n">15s · 5 幕 · 0 视频模型帧</span></div>
         </div>
       </div>
 
-      <div class="two-col">
-        <div class="card reveal">
-          <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-zs-1.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ADTabJJgIoFc7wxYU23cgNbXnug"></video></div>
-          <div class="body">
-            <h3>《知识大赏》竖屏 9:16 知识动画</h3>
-            <div class="sub">《纸能折到月球吗》· 720×1280 · 24fps · 10 秒</div>
-            <p class="desc">竖屏短动画：折纸 42 次到月球 —— 从脚本、数据核对到动效、字幕全包。</p>
-            <div class="tags"><span class="tg g">Remotion</span><span class="tg">竖屏 9:16</span></div>
-          </div>
-        </div>
-        <div class="card reveal">
-          <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-bf-2.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MvRVbaOrWopnfuxYAg2cUJAnnMf"></video></div>
-          <div class="body">
-            <h3>《ai-breakdown》30 秒横屏解说</h3>
-            <div class="sub">1920×1080 · 30fps · 30 秒 · 代码动效（Remotion）</div>
-            <p class="desc">用线框、向量、点阵动效讲清「骨骼结构 ≠ 像素统计」—— 大模型为什么「不懂空间」。</p>
-            <div class="tags"><span class="tg g">Remotion</span><span class="tg o">知识解说</span></div>
-          </div>
+      <div class="card reveal">
+        <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-bf-2.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MvRVbaOrWopnfuxYAg2cUJAnnMf"></video></div>
+        <div class="body">
+          <h3>《ai-breakdown》30 秒横屏解说</h3>
+          <div class="sub">1920×1080 · 30fps · 30 秒 · 代码动效（Remotion）</div>
+          <p class="desc">用线框、向量、点阵动效讲清「骨骼结构 ≠ 像素统计」—— 大模型为什么「不懂空间」。</p>
+          <div class="tags"><span class="tg g">Remotion</span><span class="tg o">知识解说</span></div>
         </div>
       </div>
 
