@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苏先生 · 作品集 2026 // VAN GOGH EDITION</title>
+<style>
+  :root{
+    --night:#081a30; --night2:#0e2947; --cobalt:#2c5e92; --sky:#8db4d4;
+    --star:#f8d976; --sun:#f2b63e; --ochre:#d08534; --rust:#a84b2a;
+    --cream:#f4e8ca; --paper:#f2e5c4; --ink:#14243a; --leaf:#2f5a45;
+    --mut:#b7c6d6; --dim:#7e97b0;
+    --line:rgba(248,217,118,.28);
+    --serif:Georgia,"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+    --sans:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--night);color:var(--cream);line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  ::selection{background:var(--sun);color:var(--ink)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+
+  /* 画布颗粒 + 暗角 */
+  body::before{content:"";position:fixed;inset:0;z-index:98;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  body::after{content:"";position:fixed;inset:0;z-index:97;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(2,8,18,.55) 100%)}
+
+  /* ---------- nav ---------- */
+  .topbar{position:sticky;top:0;z-index:70;background:rgba(7,22,41,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:linear-gradient(90deg,transparent,var(--sun) 18%,var(--ochre) 46%,var(--cobalt) 72%,transparent);opacity:.75;filter:blur(.4px)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:14px}
+  .brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.05em;color:var(--cream);white-space:nowrap}
+  .seal{width:36px;height:36px;display:grid;place-items:center;border-radius:50% 46% 52% 48%/48% 52% 46% 52%;background:radial-gradient(circle at 35% 30%,#ffe89a,var(--sun) 46%,#c07a21 100%);color:#2a1a06;font-family:var(--serif);font-weight:900;font-size:19px;box-shadow:0 0 0 2px rgba(248,217,118,.35),0 0 22px rgba(242,182,62,.35)}
+  .brand small{display:block;font-family:var(--sans);font-weight:500;font-size:10px;letter-spacing:.24em;color:var(--star);margin-top:1px}
+  .links{display:flex;gap:22px;font-size:13.5px;color:#d8e3ef;font-family:var(--serif);letter-spacing:.08em}
+  .links a{position:relative;padding:4px 0;transition:color .2s}
+  .links a span{color:var(--sun);font-size:11px;margin-right:4px}
+  .links a::after{content:"";position:absolute;left:0;right:100%;bottom:-3px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--star),var(--ochre));transition:right .25s}
+  .links a:hover{color:#fff}
+  .links a:hover::after{right:0}
+  .switches{display:flex;gap:8px;align-items:center}
+  .sw{font-size:12px;font-family:var(--serif);letter-spacing:.08em;color:var(--star);border:1px solid var(--line);border-radius:18px 22px 19px 21px;padding:5px 12px;white-space:nowrap;transition:.2s;background:rgba(255,255,255,.02)}
+  .sw:hover,.sw.on{background:var(--sun);color:#251803;border-color:var(--sun)}
+  @media(max-width:1050px){.links{display:none}}
+  @media(max-width:560px){.sw{padding:4px 8px;font-size:11px}.brand small{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;min-height:calc(100vh - 68px);display:flex;align-items:center;padding:88px 0 92px;
+    background:var(--night) url("assets/vg-hero.jpg") center 42%/cover no-repeat}
+  .hero::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(90deg,rgba(5,17,34,.96) 0%,rgba(7,24,46,.86) 38%,rgba(8,26,48,.38) 72%,rgba(8,24,44,.42) 100%),
+    radial-gradient(760px 420px at 78% 18%,rgba(248,217,118,.20),transparent 65%),linear-gradient(0deg,rgba(8,26,48,.82) 0%,transparent 26%)}
+  .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.08fr .92fr;gap:36px;align-items:center;width:100%}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);font-size:12.5px;letter-spacing:.26em;color:var(--star);border-bottom:2px dashed rgba(248,217,118,.35);padding-bottom:8px;margin-bottom:20px}
+  .kicker::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sun);box-shadow:0 0 16px var(--sun)}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(58px,7vw,104px);line-height:1.04;letter-spacing:.04em;color:#fff6dc;text-shadow:0 4px 0 #6f4417,0 10px 30px rgba(0,0,0,.55),0 0 46px rgba(248,217,118,.16)}
+  h1 .sub{display:block;font-family:var(--serif);font-size:clamp(17px,1.8vw,24px);font-weight:600;letter-spacing:.12em;color:var(--star);margin-top:14px;text-shadow:none;font-style:italic}
+  .lead{color:#e4ecf4;font-size:15.5px;max-width:610px;margin-top:24px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+  .lead b{color:var(--star)}
+  .brush{font-family:var(--serif);font-size:17px;letter-spacing:.08em;color:#ffe6a3;margin-top:18px;padding-left:14px;border-left:4px solid var(--sun);font-style:italic}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--serif);font-size:14.5px;font-weight:700;letter-spacing:.04em;padding:11px 22px 11px;border:2px solid rgba(248,217,118,.55);color:var(--cream);background:rgba(8,24,44,.55);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;transition:.2s;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+  .btn:hover{transform:translateY(-2px);border-color:var(--star);color:#fff}
+  .btn.pri{background:linear-gradient(135deg,#ffdf85,var(--sun) 55%,#cf8426);color:#251803;border-color:#ffe9a8}
+  .btn.pri:hover{box-shadow:0 0 26px rgba(242,182,62,.45)}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:34px;max-width:640px}
+  .hero-stats div{border-top:1px solid rgba(248,217,118,.35);padding-top:10px}
+  .hero-stats b{display:block;font-family:var(--serif);font-size:26px;color:var(--star);line-height:1.1;letter-spacing:.02em}
+  .hero-stats span{font-size:11.5px;color:var(--mut);letter-spacing:.04em}
+
+  /* 右侧画框拼贴 */
+  .collage{position:relative;height:560px}
+  .collage .halo{position:absolute;right:-30px;top:-50px;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,rgba(248,217,118,.55),rgba(248,217,118,.10) 42%,transparent 68%);filter:blur(10px);animation:breathe 7s ease-in-out infinite}
+  .collage .swirl{position:absolute;right:40px;top:30px;width:300px;height:300px;border-radius:50%;border:3px dashed rgba(248,217,118,.35);animation:spin 48s linear infinite}
+  .collage .swirl::before,.collage .swirl::after{content:"";position:absolute;border-radius:50%;border:2px solid rgba(141,180,212,.35)}
+  .collage .swirl::before{inset:34px}
+  .collage .swirl::after{inset:76px;border-color:rgba(248,217,118,.32)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes breathe{50%{transform:scale(1.07);opacity:.85}}
+  .print{position:absolute;background:linear-gradient(180deg,#f7edd4,#eadab7);padding:10px 10px 14px;border-radius:4px;box-shadow:0 24px 46px rgba(0,0,0,.55),0 0 0 1px rgba(255,236,176,.4);transform-origin:50% 60%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .print::before{content:"";position:absolute;inset:0;border:8px solid #8e6327;outline:2px solid #e4b65a;outline-offset:-11px;pointer-events:none;border-radius:4px;box-shadow:inset 0 0 26px rgba(60,38,8,.38)}
+  .print img{width:100%;height:100%;object-fit:cover;filter:sepia(.12) saturate(1.08) contrast(1.03)}
+  .print figcaption{font-family:var(--serif);font-style:italic;font-size:11.5px;color:#4c3a1c;text-align:center;margin-top:8px;letter-spacing:.03em}
+  .p1{right:16px;top:42px;width:54%;height:43%;transform:rotate(4deg);z-index:3}
+  .p2{left:2px;bottom:44px;width:46%;height:36%;transform:rotate(-5deg);z-index:4}
+  .p3{right:0;bottom:6px;width:40%;height:31%;transform:rotate(3deg);z-index:5}
+  .collage:hover .p1{transform:rotate(6deg) translateY(-6px)}
+  .collage:hover .p2{transform:rotate(-7deg) translateY(-4px)}
+  .collage:hover .p3{transform:rotate(5deg) translateY(-6px)}
+  @media(max-width:960px){.hero .wrap{grid-template-columns:1fr}.collage{display:none}.hero{padding:66px 0 70px}.hero-stats{grid-template-columns:repeat(2,1fr)}}
+
+  /* 星点 */
+  .stars{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .stars i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--star);box-shadow:0 0 10px 2px rgba(248,217,118,.8);opacity:.7;animation:tw 3.6s ease-in-out infinite}
+  @keyframes tw{50%{opacity:.15;transform:scale(.6)}}
+
+  /* ---------- sections ---------- */
+  main{position:relative;z-index:2}
+  section{padding:96px 0;position:relative}
+  section:nth-of-type(even){background:linear-gradient(180deg,rgba(12,38,66,.55),rgba(8,26,48,.15))}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:8px}
+  .sec-head .k{font-family:var(--serif);font-size:12px;letter-spacing:.28em;color:var(--star);margin-bottom:12px}
+  h2{font-family:var(--serif);font-weight:900;font-size:clamp(28px,3.4vw,42px);line-height:1.25;letter-spacing:.03em;color:#fff5db;text-shadow:0 2px 0 rgba(80,46,12,.6)}
+  h2 em{font-style:italic;color:var(--sun);position:relative;white-space:nowrap}
+  h2 em::after{content:"";position:absolute;left:-2%;right:-2%;bottom:4px;height:8px;background:linear-gradient(90deg,rgba(242,182,62,.55),rgba(208,133,52,.25));z-index:-1;border-radius:40% 60% 55% 45%;transform:rotate(-1deg)}
+  .sec-head p{color:var(--mut);font-size:14px;margin-top:10px;max-width:730px}
+  .num{font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--dim);white-space:nowrap;font-style:italic}
+  .divider{display:flex;align-items:center;gap:14px;margin:22px 0 34px;color:var(--star)}
+  .divider::before,.divider::after{content:"";height:2px;flex:1;background:linear-gradient(90deg,transparent,rgba(248,217,118,.45),transparent)}
+  .divider i{font-style:normal;font-size:16px;text-shadow:0 0 14px rgba(248,217,118,.7)}
+  @media(max-width:720px){section{padding:70px 0}.sec-head{flex-direction:column;align-items:flex-start;gap:8px}}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}*{animation-duration:.001s!important}}
+
+  /* ---------- about ---------- */
+  .about{display:grid;grid-template-columns:1.35fr .8fr;gap:30px;align-items:start}
+  .about p{color:#dbe7f2;font-size:15px;margin-bottom:16px}
+  .about strong{color:#fff3d4}
+  .about .hi{color:var(--star);border-bottom:2px dashed rgba(248,217,118,.45);padding-bottom:1px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{font-size:12px;padding:5px 12px;border:1px solid rgba(248,217,118,.36);border-radius:20px 26px 22px 24px;color:#f6e7c5;background:rgba(44,94,146,.25)}
+  .caps{display:grid;gap:12px}
+  .cap{position:relative;background:linear-gradient(160deg,rgba(22,56,92,.92),rgba(10,32,57,.95));border:1px solid var(--line);border-radius:64px 18px 58px 20px/20px 54px 22px 62px;padding:16px 18px 16px 62px;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+  .cap::before{content:attr(data-n);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe69a,var(--sun) 55%,#b9721c);color:#2a1905;font-family:var(--serif);font-weight:900;font-size:15px}
+  .cap h4{font-family:var(--serif);font-size:16px;color:#fff3d4;letter-spacing:.04em}
+  .cap p{font-size:12.5px;color:var(--mut);margin:4px 0 0;line-height:1.55}
+  @media(max-width:900px){.about{grid-template-columns:1fr}}
+
+  /* ---------- 画框卡片 ---------- */
+  .stack{display:grid;gap:30px}
+  .card{position:relative;background:linear-gradient(180deg,#f7eed8,#ecdab5);color:#1b2638;border-radius:5px;overflow:hidden;
+    border:10px solid #8b6026;outline:2px solid #e6bb61;outline-offset:-13px;
+    box-shadow:0 22px 48px rgba(0,0,0,.5),inset 0 0 40px rgba(105,68,20,.18)}
+  .card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.08 .6' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E")}
+  .card > *{position:relative;z-index:2}
+  .vm{background:#0a1a2e;padding:12px;border-bottom:6px solid #8b6026}
+  .vm video{width:100%;height:auto;display:block;max-height:620px;object-fit:contain;background:#0a1a2e;border:2px solid rgba(248,217,118,.25)}
+  .card.vert .vm video{max-height:660px}
+  .card .body{padding:22px 26px 26px}
+  .card h3{font-family:var(--serif);font-size:22px;line-height:1.35;color:#15243a;letter-spacing:.02em}
+  .card .sub{font-size:12.5px;color:#7a5420;margin-top:7px;letter-spacing:.02em;font-weight:700}
+  .card .desc{font-size:14px;color:#3e3a31;margin-top:12px;line-height:1.8}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tg{font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:18px 22px 18px 24px;background:rgba(20,36,58,.08);border:1px solid rgba(20,36,58,.18);color:#25364d}
+  .tg.g{background:rgba(47,90,69,.14);border-color:rgba(47,90,69,.35);color:#24503d}
+  .tg.o{background:rgba(208,133,52,.18);border-color:rgba(180,105,30,.35);color:#83490d}
+  .tg.n{background:rgba(44,94,146,.14);border-color:rgba(44,94,146,.32);color:#1f4a75}
+  .vs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#0a1a2e;border-bottom:6px solid #8b6026}
+  .vs figure{padding:12px;border-right:1px solid rgba(248,217,118,.15)}
+  .vs figure:last-child{border-right:0}
+  .vs video{width:100%;height:100%;display:block;object-fit:cover;aspect-ratio:16/10;border:2px solid rgba(248,217,118,.22)}
+  .vs figcaption{font-size:11.5px;color:#e8d7ac;text-align:center;margin-top:8px;font-family:var(--serif)}
+  .shots.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#0a1a2e;border-bottom:6px solid #8b6026}
+  .shots .im{overflow:hidden;padding:12px}
+  .shots .im img{width:100%;height:100%;object-fit:cover}
+  .shots .im.contain img{object-fit:contain}
+  @media(max-width:760px){.vs{grid-template-columns:1fr}.vs figure{border-right:0;border-bottom:1px solid rgba(248,217,118,.15)}.shots.g3{grid-template-columns:1fr}.card .body{padding:18px}}
+
+  /* ---------- web ---------- */
+  .web-hero{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .web-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:28px}
+  .shot{background:#0a1a2e;padding:12px;border-bottom:6px solid #8b6026;cursor:zoom-in}
+  .shot img{width:100%;height:auto;display:block;border:2px solid rgba(248,217,118,.2);transition:transform .5s}
+  .card:hover .shot img{transform:scale(1.025)}
+  .demo-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;background:#14243a;color:#ffe19a;font-weight:700;font-size:13px;padding:8px 16px;border-radius:22px 18px 24px 18px;border:1px solid #2f5d8a;transition:.2s}
+  .demo-link:hover{background:var(--sun);color:#251803;border-color:var(--sun)}
+  .ch-card{background:linear-gradient(135deg,#163a60,#0d2848);color:var(--cream);border-color:#8b6026}
+  .ch-card h3{color:#fff3d4}.ch-card .sub{color:var(--star)}.ch-card .desc{color:#d6e3ef}
+  .ch-card .tg{background:rgba(255,255,255,.06);border-color:rgba(248,217,118,.28);color:#f3e3bf}
+  @media(max-width:820px){.web-hero,.web-grid{grid-template-columns:1fr}}
+
+  /* ---------- design ---------- */
+  .design-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .design-grid .im{position:relative;background:#0a1a2e;border:7px solid #8b6026;outline:1px solid #e6bb61;outline-offset:-9px;box-shadow:0 14px 32px rgba(0,0,0,.42);overflow:hidden;cursor:zoom-in;aspect-ratio:1/1}
+  .design-grid .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .design-grid .im:hover img{transform:scale(1.05)}
+  .design-grid .im span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;font-size:11.5px;font-family:var(--serif);color:#fff3d4;background:linear-gradient(0deg,rgba(5,17,34,.92),transparent);letter-spacing:.03em}
+  @media(max-width:900px){.design-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.design-grid{grid-template-columns:1fr}}
+
+  /* ---------- ops ---------- */
+  .band{position:relative;background:linear-gradient(135deg,rgba(44,94,146,.55),rgba(10,30,54,.92));border:2px solid rgba(248,217,118,.42);border-radius:80px 26px 74px 28px/28px 68px 30px 74px;padding:42px 44px;box-shadow:0 25px 50px rgba(0,0,0,.38),inset 0 0 60px rgba(248,217,118,.06);overflow:hidden}
+  .band::before{content:"";position:absolute;right:-70px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(248,217,118,.35),transparent 68%);filter:blur(6px)}
+  .band .k{font-family:var(--serif);font-size:12px;letter-spacing:.28em;color:var(--star)}
+  .band h2{margin:8px 0 24px;font-size:clamp(25px,3vw,36px)}
+  .band .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .band .grid div{border-left:2px solid rgba(248,217,118,.4);padding-left:12px}
+  .band .grid b{display:block;font-family:var(--serif);font-size:29px;color:var(--star);line-height:1.15}
+  .band .grid b small{font-size:14px;margin-left:2px;color:#ffe3a0}
+  .band .grid span{font-size:11.5px;color:var(--mut)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px;font-size:12.5px;color:#f2e4c5}
+  .flow span{padding:5px 12px;border:1px dashed rgba(248,217,118,.4);border-radius:16px;background:rgba(8,24,44,.4)}
+  .flow .ar{color:var(--sun);border:0;background:none;padding:0}
+  @media(max-width:900px){.band .grid{grid-template-columns:repeat(3,1fr)}.band{padding:30px 24px;border-radius:38px 18px 36px 20px/20px 34px 22px 36px}}
+  @media(max-width:520px){.band .grid{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- footer ---------- */
+  footer.contact{position:relative;overflow:hidden;padding:92px 0 40px;background:var(--night) url("assets/vg-footer.jpg") center/cover no-repeat}
+  footer.contact::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,26,48,.9),rgba(8,24,44,.84) 50%,rgba(6,18,34,.95));}
+  footer .wrap{position:relative;z-index:2}
+  footer .k{font-family:var(--serif);font-size:12px;letter-spacing:.28em;color:var(--star)}
+  footer h2{font-size:clamp(38px,5vw,64px);margin:8px 0 6px;color:#fff5db}
+  footer .sub{color:#e3d3ae;font-size:14px;letter-spacing:.04em}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+  .item{background:rgba(8,26,48,.72);border:1px solid rgba(248,217,118,.32);border-radius:26px 12px 24px 14px;padding:14px 18px;font-size:13.5px;color:#f3e7c9;backdrop-filter:blur(4px)}
+  .item b{display:block;font-family:var(--serif);font-size:10.5px;letter-spacing:.2em;color:var(--star);margin-bottom:4px}
+  .fine{display:flex;gap:12px;align-items:flex-start;margin-top:34px;padding-top:20px;border-top:1px solid rgba(248,217,118,.25);font-size:11.5px;color:#aebfd0;line-height:1.8}
+  .fine .seal{flex:0 0 30px;width:30px;height:30px;font-size:15px}
+  .fine span:last-child{display:block;margin-top:3px}
+  @media(max-width:760px){.row{grid-template-columns:1fr}}
+
+  /* lightbox */
+  .lb{position:fixed;inset:0;z-index:200;background:rgba(3,10,20,.93);display:flex;align-items:center;justify-content:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .25s;cursor:zoom-out}
+  .lb.show{opacity:1;pointer-events:auto}
+  .lb img{max-width:94vw;max-height:92vh;border:10px solid #8b6026;outline:2px solid #e6bb61;outline-offset:-13px;box-shadow:0 30px 80px rgba(0,0,0,.8);background:#f5ecd6}
+</style>
+</head>
+<body id="top">
+
+<nav class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="seal">苏</span><span>苏先生<small>PORTFOLIO · 2026 · 油画版</small></span></a>
+    <div class="links">
+      <a href="#about"><span>一</span>关于</a>
+      <a href="#video"><span>二</span>影像</a>
+      <a href="#image"><span>三</span>生图</a>
+      <a href="#web"><span>四</span>网页</a>
+      <a href="#design"><span>五</span>设计</a>
+      <a href="#ops"><span>六</span>运营</a>
+      <a href="#contact"><span>七</span>联系</a>
+    </div>
+    <div class="switches">
+      <a class="sw" href="index.html" title="切换到赛博朋克版">赛博版</a>
+      <a class="sw" href="wa.html" title="切换到和风版">和风版</a>
+      <span class="sw on">梵高版</span>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="stars" aria-hidden="true">
+    <i style="left:8%;top:14%;animation-delay:-.4s"></i><i style="left:21%;top:8%;animation-delay:-1.5s"></i>
+    <i style="left:33%;top:22%;animation-delay:-2.2s"></i><i style="left:47%;top:11%;animation-delay:-.9s"></i>
+    <i style="left:62%;top:18%;animation-delay:-2.8s"></i><i style="left:74%;top:9%;animation-delay:-1.2s"></i>
+    <i style="left:86%;top:24%;animation-delay:-2.1s"></i><i style="left:91%;top:52%;animation-delay:-.6s"></i>
+    <i style="left:14%;top:46%;animation-delay:-2.6s"></i><i style="left:41%;top:64%;animation-delay:-1.8s"></i>
+  </div>
+  <div class="wrap">
+    <div>
+      <div class="kicker">后 印 象 派 · 二 〇 二 六 · 厦 门</div>
+      <h1>苏先生<span class="sub">DESIGN × WEB × AI 影像</span></h1>
+      <p class="lead">从平面设计到品牌官网，再到 <b>AI 影像</b>与<b>代码动效</b>。<br>会设计、会剪、会写网页、会用 AI 提效；像画一幅画那样，一笔一笔把想法变成能点开、能播放、能上线的作品。</p>
+      <p class="brush">「星辰滚烫，麦田金黄 —— 我把脑子里的画面，一帧一帧画出来。」</p>
+      <div class="cta">
+        <a class="btn pri" href="#video">▶ 看最新短片《一弧·万界》</a>
+        <a class="btn" href="#web">网页作品 · 7 个案例</a>
+        <a class="btn" href="#contact">聊聊</a>
+      </div>
+      <div class="hero-stats">
+        <div><b data-count="8603">0</b><span>B站 cos 号粉丝</span></div>
+        <div><b data-count="673">0</b><span>矩阵累计发布</span></div>
+        <div><b>200 万+</b><span>累计播放</span></div>
+        <div><b data-count="15">0</b><span>本地网页作品</span></div>
+      </div>
+    </div>
+    <div class="collage">
+      <div class="halo"></div><div class="swirl"></div>
+      <figure class="print p1"><img src="assets/web-elara.png" alt="艾拉府邸官网"><figcaption>MAISON ÉLARA · 品牌官网</figcaption></figure>
+      <figure class="print p2"><img src="assets/web-ruri.png" alt="琉璃角色设定集"><figcaption>琉璃 · 角色设定集</figcaption></figure>
+      <figure class="print p3"><img src="assets/ai-abyss-poster.jpg" alt="《渊·一万米》竖屏代码短片"><figcaption>《渊·一万米》· 代码动效</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 一 关于 -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="k">一 / 关 于</div>
+        <h2>从平面设计，到<em>网页</em>，再到 <em>AI 影像</em></h2>
+      </div>
+      <div class="num">ABOUT // 01</div>
+    </div>
+    <div class="divider"><i>✦</i></div>
+    <div class="about reveal">
+      <div>
+        <p>2024 年毕业于<strong>厦门软件职业技术学院 · 动漫设计与制作</strong>（专业前 20%）。有 3 年视觉设计底子：LOGO、名片、海报、Banner、电商主图都做过，也拍过、剪过微电影。</p>
+        <p>现在做 <strong>AI 内容</strong>：用可灵 4.5 / 即梦 / 海螺生成画面，用 <strong>Remotion（React 代码）</strong>逐帧渲染动效短片；也会用 <strong>HTML / CSS / JavaScript</strong> 写数据看板与品牌官网。最新作品《一弧·万界》是一支 24 秒 8 幕的 AI 绘景 × 代码合成短片：画面、旁白、配乐全部由 AI 工具与代码完成。</p>
+        <p>独立运营 B 站 cos 剪辑号（<strong>8,603 粉 · 29.2 万播放</strong>）与动漫切片矩阵（<strong>累计发布 673 条</strong>），并自建数据看板做复盘。</p>
+        <div class="chips">
+          <span class="chip">Photoshop</span><span class="chip">Illustrator</span><span class="chip">Premiere</span><span class="chip">剪映</span>
+          <span class="chip">Remotion (React)</span><span class="chip">HTML / CSS / JS</span><span class="chip">可灵 4.5</span><span class="chip">即梦</span><span class="chip">海螺</span><span class="chip">ComfyUI</span><span class="chip">Python</span>
+        </div>
+      </div>
+      <div class="caps">
+        <div class="cap" data-n="一"><h4>视觉设计</h4><p>品牌 LOGO / 名片 / 海报 / Banner / 电商主图 / 摄影</p></div>
+        <div class="cap" data-n="二"><h4>网页制作</h4><p>单文件 HTML/CSS/JS、数据看板、品牌官网、交互页面 —— 本地已做 15 个网页</p></div>
+        <div class="cap" data-n="三"><h4>AI 内容</h4><p>AI 视频（可灵 / 即梦 / 海螺）· 提示词与分镜 · Remotion 代码动效 · AI 生图与角色设定</p></div>
+        <div class="cap" data-n="四"><h4>内容运营</h4><p>B站 / 今日头条 / 抖音 / 小红书 / 视频号 · 剪辑发布 · 数据复盘</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 二 影像 -->
+<section id="video">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="k">二 / 影 像</div>
+        <h2>AI 视频与<em>代码动效</em></h2>
+        <p>从脚本、分镜、提示词到逐帧渲染、配乐与混音，一个人跑完整条链路。视频直接点开就能播。</p>
+      </div>
+      <div class="num">5 PROJECTS · 7 VIDEOS</div>
+    </div>
+    <div class="divider"><i>✦</i></div>
+    <div class="stack">
+      <article class="card reveal">
+        <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-onearc-poster.jpg" src="assets/ai-onearc.mp4"></video></div>
+        <div class="body">
+          <h3>《一弧 · 万界》ONE ARC · ALL WORLDS</h3>
+          <div class="sub">AI 绘景 × 代码合成短片 · 1920×1080 · 24fps · 24 秒 / 576 帧 · 8 幕 · Seedream 5.5 绘景</div>
+          <p class="desc">八幕文明共用同一条弧线：星沙·起源 → 爱琴·秩序 → 雨林·天历 → 齿轮·蒸汽 → 霓虹·都会 → 芯片·脉络 → 星环·问天 → 万界·一弧。八幕 AI 绘景经 Python 逐帧合成：交叉溶解转场、每幕缓慢推近与平移、电影辉光、变形宽银幕拉丝、冲击微震、漂浮尘埃粒子、分裂色调色；配乐为 SeedMusic 生成的 80 BPM 原创史诗配乐，与画面逐帧合轨。</p>
+          <div class="tags"><span class="tg g">AI 绘景 × 代码合成</span><span class="tg">Seedream 5.5 · 8 幕</span><span class="tg o">SeedMusic 原创配乐</span><span class="tg n">24s · 8 幕 · 576 帧</span></div>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="vm"><video controls playsinline preload="metadata" poster="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FlflbahRPoZRDFxbSBxcmtydnwb" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vru8bczURoU24qxOpQCcQ9sfn3e"></video></div>
+        <div class="body">
+          <h3>《二十四帧》：每一秒，都是 24 张静止的画</h3>
+          <div class="sub">代码动效短片 · 1920×1080 · 24fps · 48.6 秒 / 1166 帧 · 0 个实拍镜头</div>
+          <p class="desc">一个人跑完整条链路：选题与资料核查 → 脚本 → 13 段旁白（AI 语音合成）→ Canvas 2D + Remotion 逐帧画面 → numpy 代码合成配乐与音效 → 混音母带。用六段结构讲清楚 24 帧/秒从哪来、动画节奏怎么选。</p>
+          <div class="tags"><span class="tg g">Remotion 代码动效</span><span class="tg">Canvas 2D 逐帧</span><span class="tg o">数据叙事</span><span class="tg n">代码合成配乐 · AI 旁白</span></div>
+        </div>
+      </article>
+
+      <article class="card reveal vert">
+        <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-abyss-poster.jpg" src="assets/ai-abyss.mp4"></video></div>
+        <div class="body">
+          <h3>《渊 · 一万米》ABYSS · 10,000 M</h3>
+          <div class="sub">AI 绘景 × 代码合成短片 · 1080×1920 竖屏 9:16 · 30fps · 15 秒 / 450 帧 · 5 幕</div>
+          <p class="desc">跟着一条下潜线从风暴海面落到万米海底：月光与雨幕 → 百米神光与鱼群 → 千米发光水母 → 四千米巨鲸剪影 → 万米热泉与一粒仍亮着的光。五幕 AI 绘景经 Python 逐帧合成，右侧深度标尺从 0 推到 10,000 米。</p>
+          <div class="tags"><span class="tg g">AI 绘景 × 代码合成</span><span class="tg">9:16 竖屏</span><span class="tg o">SeedMusic 氛围配乐</span><span class="tg n">15s · 5 幕 · 450 帧</span></div>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-bf-2.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MvRVbaOrWopnfuxYAg2cUJAnnMf"></video></div>
+        <div class="body">
+          <h3>《ai-breakdown》30 秒横屏解说</h3>
+          <div class="sub">1920×1080 · 30fps · 30 秒 · 代码动效（Remotion）</div>
+          <p class="desc">用线框、向量、点阵动效讲清「骨骼结构 ≠ 像素统计」—— 大模型为什么「不懂空间」。</p>
+          <div class="tags"><span class="tg g">Remotion</span><span class="tg o">知识解说</span></div>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="vs">
+          <figure><video controls playsinline preload="metadata" poster="assets/ai-ukiyo-1.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TLyybnh06opAksxmUVscMeNBn5V"></video><figcaption>浮世绘赛璐璐《撑伞回眸》· 7s</figcaption></figure>
+          <figure><video controls playsinline preload="metadata" poster="assets/ai-zhulin-1.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vts2bRrYpoD1zTxgMB5crTjYnyg"></video><figcaption>水墨武侠《竹林夜战》· 10s</figcaption></figure>
+          <figure><video controls playsinline preload="metadata" poster="assets/ai-s01-1.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XgJTbAGDWoxgZlxZdX6cxZnWnve"></video><figcaption>海螺《S01 觉醒》· 6.6s</figcaption></figure>
+        </div>
+        <div class="body">
+          <h3>可灵 4.5 · 即梦 · 海螺：镜头与风格测试</h3>
+          <div class="sub">浮世绘赛璐璐《撑伞回眸》7s · 水墨武侠《竹林夜战》10s · 海螺《S01 觉醒》6.6s</div>
+          <p class="desc">负责提示词与镜头设计（风格、镜头运动、动作节奏），以及抽帧审片。</p>
+          <div class="tags"><span class="tg">可灵 4.5</span><span class="tg o">海螺 MiniMax</span><span class="tg n">提示词 · 分镜</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 三 生图 -->
+<section id="image">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="k">三 / 生 图</div>
+        <h2>AI 生图：角色立绘 · 多角度设定 · 海报</h2>
+        <p>ChatGPT / 即梦 / Gemini 出质量；本地 ComfyUI（SD1.5 / Anything V5）做不限量草稿与图生图。</p>
+      </div>
+      <div class="num">CHARACTER DESIGN</div>
+    </div>
+    <div class="divider"><i>✦</i></div>
+    <article class="card reveal">
+      <div class="shots g3">
+        <div class="im contain" style="height:360px;background:#f6f4ee"><img src="assets/ai-img-bailu-sheet.jpg" alt="白露 角色三视图与表情设定"></div>
+        <div class="im contain" style="height:360px;background:#f4f1e8"><img src="assets/ai-img-poster.png" alt="白露 桂花乌龙 海报"></div>
+        <div class="im contain" style="height:360px"><img src="assets/ai-img-bailu-scene.jpg" alt="白露 桂花庭院场景插画"></div>
+      </div>
+      <div class="body">
+        <h3>角色「白露」全套设定：三视图 · 节气海报 · 场景插画</h3>
+        <p class="desc">同一个原创角色「白露」的完整示范：三视图 + 表情集锁定形象，再延伸到节气海报与叙事场景；给小说角色做资产、做封面头像，也能当 3D 建模的输入图。</p>
+        <div class="tags"><span class="tg">AI 生图</span><span class="tg g">角色设定</span><span class="tg o">即梦 Seedream · ComfyUI 本地部署</span></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 四 网页作品 -->
+<section id="web">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="k">四 / 网 页</div>
+        <h2>网页作品：会设计，也会把设计<em>做成网页</em></h2>
+        <p>纯 HTML / CSS / JavaScript 手写，本地素材，无外部依赖 —— 每个案例都可以点开直接玩。</p>
+      </div>
+      <div class="num">6 WORKS · LIVE DEMO</div>
+    </div>
+    <div class="divider"><i>✦</i></div>
+    <div class="web-hero reveal">
+      <article class="card">
+        <div class="shot"><img src="assets/web-elara.png" alt="艾拉府邸官网"></div>
+        <div class="body">
+          <h3>艾拉府邸 Maison Élara · 酒店品牌官网</h3>
+          <div class="sub">按设计稿 1:1 还原：全屏 Hero、双语排版、专题卡片、预订入口</div>
+          <div class="tags"><span class="tg">网页设计</span><span class="tg g">HTML + CSS + JS</span><span class="tg o">品牌官网</span></div>
+          <a class="demo-link" href="works/elara/" target="_blank" rel="noopener">打开演示 ↗</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="shot"><img src="assets/web-ruri.png" alt="琉璃角色设定集"></div>
+        <div class="body">
+          <h3>琉璃 · 角色设定集</h3>
+          <div class="sub">给小说角色做的「角色资产说明书」：视觉锚点、配色锁定、三视图、表情集、场景规划</div>
+          <div class="tags"><span class="tg">内容型页面</span><span class="tg g">角色资产</span></div>
+          <a class="demo-link" href="works/ruri.html" target="_blank" rel="noopener">打开演示 ↗</a>
+        </div>
+      </article>
+    </div>
+    <div class="web-grid">
+      <article class="card reveal">
+        <div class="shot"><img src="assets/web-valuation.png" alt="宽基指数估值看板"></div>
+        <div class="body">
+          <h3>宽基指数估值看板</h3>
+          <div class="sub">单文件 81KB · 15 只宽基 PE/PB 近 10 年分位 + 实时行情</div>
+          <a class="demo-link" href="works/valuation.html" target="_blank" rel="noopener">打开演示 ↗</a>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="shot"><img src="assets/web-nexus.png" alt="NEXUS 数据分析台"></div>
+        <div class="body">
+          <h3>NEXUS · 数据分析台</h3>
+          <div class="sub">深色数据可视化界面</div>
+          <a class="demo-link" href="works/nexus.html" target="_blank" rel="noopener">打开演示 ↗</a>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="shot"><img src="assets/web-atlas.png" alt="ATLAS · Our Earth"></div>
+        <div class="body">
+          <h3>ATLAS · Our Earth</h3>
+          <div class="sub">真 · WebGL 3D 地球（Three.js）：可拖拽旋转 / 滚轮缩放 / 按大洲定位 / 实时经纬度</div>
+          <a class="demo-link" href="works/earth.html" target="_blank" rel="noopener">打开演示 ↗</a>
+        </div>
+      </article>
+      <article class="card reveal ch-card">
+        <div class="body">
+          <h3>CreatorHub · 矩阵作战台</h3>
+          <div class="sub">自写 Python 实扫本地素材 + 平台发布数据 → 生成纯静态站</div>
+          <p class="desc">6 平台 / 16 个账号槽位 / 673 条发布 / 200 万+ 播放；从素材库存、发布进度到数据复盘，一个人也能管住整个矩阵。</p>
+          <div class="tags"><span class="tg">Python 数据处理</span><span class="tg g">静态站生成</span><span class="tg o">数据看板</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 五 设计 -->
+<section id="design">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="k">五 / 设 计</div>
+        <h2>视觉设计：LOGO · 名片 · 海报 · Banner · 电商主图</h2>
+        <p>2021–2024 期间的设计作品：品牌视觉、线下物料、活动海报与电商图。</p>
+      </div>
+      <div class="num">8 PIECES</div>
+    </div>
+    <div class="divider"><i>✦</i></div>
+    <div class="design-grid reveal">
+      <div class="im" style="background:#f2efe8"><img src="assets/pd-logo-shanyue.jpg" alt="山月 SHANYUE 茶品牌 LOGO 设计"><span>LOGO「山月」茶品牌</span></div>
+      <div class="im" style="background:#161514"><img src="assets/pd-logo-arc.jpg" alt="弧 ARC STUDIO 标志设计"><span>LOGO「弧」创意工作室</span></div>
+      <div class="im" style="background:#fff"><img src="assets/pd-card.jpeg" alt="名片" style="object-fit:contain"><span>名片设计</span></div>
+      <div class="im"><img src="assets/pd-poster.jpeg" alt="漫展海报"><span>漫展海报</span></div>
+      <div class="im"><img src="assets/pd-banner.jpeg" alt="Banner"><span>舰娘 Banner</span></div>
+      <div class="im"><img src="assets/pd-main2.jpeg" alt="电商主图"><span>电商主图 · 青苹果</span></div>
+      <div class="im"><img src="assets/pd-main3.jpeg" alt="电商主图"><span>电商主图 · 游戏本</span></div>
+      <div class="im"><img src="assets/pd-main4.jpeg" alt="电商主图"><span>电商主图 · 办公本</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 六 运营 -->
+<section id="ops">
+  <div class="wrap">
+    <div class="band reveal">
+      <div class="k">六 / 运 营 数 据</div>
+      <h2>独立运营多平台内容矩阵</h2>
+      <div class="grid">
+        <div><b data-count="8603">0</b><span>B 站 cos 号粉丝</span></div>
+        <div><b data-count="88">0<small>条</small></b><span>B 站 cos 号已发布</span></div>
+        <div><b>29.2<small>万</small></b><span>B 站 cos 号播放</span></div>
+        <div><b data-count="673">0<small>条</small></b><span>矩阵累计发布</span></div>
+        <div><b>200<small>万+</small></b><span>矩阵累计播放</span></div>
+        <div><b data-count="14">0<small>条</small></b><span>AI 视频成品</span></div>
+      </div>
+      <div class="flow"><span>选题</span><span class="ar">▸</span><span>素材</span><span class="ar">▸</span><span>剪辑</span><span class="ar">▸</span><span>封面 / 标题</span><span class="ar">▸</span><span>发布</span><span class="ar">▸</span><span>数据复盘（CreatorHub）</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <div class="k">七 / 联 系</div>
+    <h2>聊聊？</h2>
+    <p class="sub">视觉设计 / 新媒体运营 / AI 内容制作 · 厦门</p>
+    <div class="row">
+      <div class="item"><b>PHONE</b>19326478203</div>
+      <div class="item"><b>CITY</b>福建 · 厦门</div>
+      <div class="item"><b>PORTFOLIO PDF</b>苏先生_作品集_2026.pdf（12 页 · 随附件发送）</div>
+      <div class="item"><b>RESUME PDF</b>苏先生_简历_2026.pdf（1 页 · 随附件发送）</div>
+    </div>
+    <div class="fine">
+      <span class="seal">苏</span>
+      <span>© 2026 苏先生 · VAN GOGH EDITION // 本页为本人手写 HTML / CSS / JavaScript（未使用 AI 网页生成）
+      <span>作品中的 AI 画面与配音为本人用 AI 工具（可灵 4.5 / 即梦 / 海螺 等）制作并剪辑；对外投递版不包含任何收益、账号等敏感数据</span></span>
+    </div>
+  </div>
+</footer>
+
+<div class="lb" id="lb"><img src="" alt=""></div>
+
+<script>
+(function(){
+  const reduce = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .06 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  function animateCount(el){
+    const target = +el.dataset.count || 0, dur = 1400, t0 = performance.now(), small = el.querySelector('small'), suffix = small ? small.outerHTML : '';
+    function step(t){
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.innerHTML = Math.round(target * e) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { animateCount(e.target); cio.unobserve(e.target); } }), { threshold: .45 });
+  document.querySelectorAll('[data-count]').forEach(el => {
+    if (!reduce) cio.observe(el);
+    else el.textContent = el.dataset.count + (el.querySelector('small') ? el.querySelector('small').textContent : '');
+  });
+
+  const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('.shots .im img, .design-grid .im img, .web-hero .shot img, .web-grid .shot img, .print img').forEach(img => {
+    img.addEventListener('click', (ev) => {
+      if (img.closest('.print')) return;
+      ev.stopPropagation();
+      lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('show');
+    });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('show'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('show'); });
+})();
+</script>
+</body>
+</html>
