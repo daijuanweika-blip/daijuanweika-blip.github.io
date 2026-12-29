@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pio 的小屋 · Live2D 桌宠</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>">
+<style>
+  :root{
+    --ink:#fff;
+    --glass: rgba(18, 16, 32, .42);
+    --glass-strong: rgba(18, 16, 32, .68);
+    --line: rgba(255,255,255,.18);
+    --accent:#ff9ec4;
+    --accent2:#9d8cff;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; overflow:hidden; background:#0d0b18;
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink);
+    -webkit-font-smoothing:antialiased; }
+  button{ font-family:inherit; color:inherit; }
+  /* ---------- 场景背景 ---------- */
+  .bg-layer{ position:fixed; inset:0; background-size:cover; background-position:center; opacity:0;
+    transition:opacity 1s ease; will-change:opacity; }
+  .bg-layer.show{ opacity:1; }
+  .shade{ position:fixed; inset:0; pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(10,8,24,.38) 0%, rgba(10,8,24,0) 22%, rgba(10,8,24,0) 72%, rgba(10,8,24,.55) 100%),
+      radial-gradient(ellipse at 50% 58%, rgba(0,0,0,0) 40%, rgba(8,6,20,.28) 100%); }
+  /* ---------- 顶栏 ---------- */
+  .topbar{ position:fixed; top:22px; left:26px; right:26px; display:flex; justify-content:space-between;
+    align-items:flex-start; z-index:20; pointer-events:none; }
+  .brand{ pointer-events:auto; background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line); border-radius:18px; padding:12px 18px; }
+  .brand h1{ margin:0; font-size:20px; letter-spacing:.5px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .brand h1 i{ font-style:normal; width:9px; height:9px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 12px var(--accent); display:inline-block; animation:pulse 2.4s infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; transform:scale(1);} 50%{ opacity:.45; transform:scale(.8);} }
+  .brand p{ margin:5px 0 0; font-size:12px; opacity:.78; }
+  .clockbox{ pointer-events:auto; text-align:right; background:var(--glass); backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:18px; padding:10px 18px; }
+  .clockbox .time{ font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:1px; line-height:1.15; }
+  .clockbox .date{ font-size:12px; opacity:.8; margin-top:3px; }
+
+  /* ---------- Live2D 角色（覆盖 widget 默认样式） ---------- */
+  #waifu{ position:fixed; left:calc(50% - 250px); bottom:-4px; z-index:6; transition:bottom 1.2s ease, opacity .8s ease; }
+  #waifu.waifu-active{ bottom:-4px; }
+  #waifu-canvas{ line-height:0; }
+  #live2d{ width:500px; height:500px; cursor:grab; display:block;
+    filter:drop-shadow(0 18px 28px rgba(10,6,30,.45)); }
+  #live2d:active{ cursor:grabbing; }
+  #waifu-tips, #waifu-tool, #waifu-toggle{ display:none !important; }
+  #pet-bubble{ position:fixed; left:calc(50% + 140px); bottom:calc(500px - 112px); z-index:9; max-width:290px;
+    padding:12px 16px; font-size:14px; line-height:1.65; color:#2a2140;
+    background:rgba(255,250,245,.94); border-radius:18px 18px 18px 4px;
+    box-shadow:0 10px 30px rgba(10,6,30,.35); border:1px solid rgba(255,255,255,.7);
+    opacity:0; transform:translateY(8px) scale(.96); transform-origin:left bottom;
+    transition:opacity .25s ease, transform .25s ease; pointer-events:none; }
+  #pet-bubble.show{ opacity:1; transform:translateY(0) scale(1); }
+
+  /* ---------- 左下：衣橱按钮 / 衣橱抽屉 ---------- */
+  .wardrobe-btn{ position:fixed; left:26px; bottom:26px; z-index:22; display:flex; align-items:center; gap:10px;
+    padding:13px 20px; border-radius:999px; border:1px solid var(--line); cursor:pointer;
+    background:linear-gradient(135deg, rgba(255,158,196,.92), rgba(157,140,255,.92)); color:#fff;
+    font-size:15px; font-weight:700; letter-spacing:.5px; box-shadow:0 10px 26px rgba(120,80,200,.42);
+    transition:transform .2s ease, box-shadow .2s ease; }
+  .wardrobe-btn:hover{ transform:translateY(-2px); box-shadow:0 14px 32px rgba(120,80,200,.55); }
+  .wardrobe-btn .ico{ font-size:18px; }
+  .wardrobe-btn em{ font-style:normal; font-size:12px; font-weight:500; opacity:.9;
+    background:rgba(255,255,255,.22); padding:2px 8px; border-radius:999px; }
+
+  .drawer{ position:fixed; top:0; left:0; bottom:0; width:360px; z-index:40; display:flex; flex-direction:column;
+    background:var(--glass-strong); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+    border-right:1px solid var(--line); box-shadow:14px 0 50px rgba(0,0,0,.4);
+    transform:translateX(-105%); transition:transform .38s cubic-bezier(.22,.9,.32,1); }
+  .drawer.open{ transform:translateX(0); }
+  .drawer-head{ padding:22px 20px 12px; display:flex; align-items:center; justify-content:space-between; }
+  .drawer-head h2{ margin:0; font-size:18px; }
+  .drawer-head h2 small{ font-size:12px; font-weight:400; opacity:.7; margin-left:6px; }
+  .close-btn{ width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.08);
+    cursor:pointer; font-size:16px; line-height:1; }
+  .close-btn:hover{ background:rgba(255,255,255,.18); }
+  .drawer-tools{ padding:0 20px 12px; display:flex; gap:10px; }
+  .search{ flex:1; min-width:0; padding:9px 12px; border-radius:10px; border:1px solid var(--line);
+    background:rgba(255,255,255,.08); color:#fff; font-size:13px; outline:none; }
+  .search::placeholder{ color:rgba(255,255,255,.45); }
+  .rand-btn{ padding:9px 12px; border-radius:10px; border:1px solid var(--line); cursor:pointer; font-size:13px;
+    background:linear-gradient(135deg, rgba(255,158,196,.85), rgba(157,140,255,.85)); white-space:nowrap; font-weight:600; }
+  .rand-btn:hover{ filter:brightness(1.1); }
+  .outfit-grid{ flex:1; overflow-y:auto; padding:4px 16px 22px; display:grid; grid-template-columns:1fr 1fr; gap:8px;
+    align-content:start; }
+  .outfit-grid::-webkit-scrollbar, .chat-log::-webkit-scrollbar{ width:6px; }
+  .outfit-grid::-webkit-scrollbar-thumb, .chat-log::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.22); border-radius:3px; }
+  .outfit{ text-align:left; padding:10px 11px; border-radius:11px; border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.06); cursor:pointer; font-size:13px; line-height:1.35; transition:all .16s ease; }
+  .outfit:hover{ background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.32); transform:translateY(-1px); }
+  .outfit.active{ background:linear-gradient(135deg, rgba(255,158,196,.34), rgba(157,140,255,.34));
+    border-color:var(--accent); box-shadow:0 0 0 1px rgba(255,158,196,.5) inset; }
+  .outfit.hide{ display:none; }
+  .outfit b{ display:block; font-weight:600; }
+  .outfit span{ display:block; font-size:11px; opacity:.55; margin-top:2px; }
+
+  /* ---------- 右侧聊天面板 ---------- */
+  .chat{ position:fixed; right:24px; bottom:92px; width:320px; height:430px; z-index:22; display:flex; flex-direction:column;
+    background:var(--glass); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 16px 44px rgba(0,0,0,.32); }
+  .chat-head{ padding:13px 16px 11px; display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,.1); font-size:14px; font-weight:700; }
+  .chat-head small{ font-weight:400; font-size:11px; opacity:.65; }
+  .chat-log{ flex:1; overflow-y:auto; padding:12px 12px 6px; display:flex; flex-direction:column; gap:8px; }
+  .msg{ max-width:82%; padding:8px 12px; border-radius:14px; font-size:13px; line-height:1.55; word-break:break-word; }
+  .msg.pet{ align-self:flex-start; background:rgba(255,255,255,.9); color:#2a2140; border-bottom-left-radius:4px; }
+  .msg.me{ align-self:flex-end; background:linear-gradient(135deg, rgba(255,158,196,.92), rgba(157,140,255,.92));
+    color:#fff; border-bottom-right-radius:4px; }
+  .chips{ display:flex; gap:6px; padding:6px 12px 4px; flex-wrap:wrap; }
+  .chip{ border:1px solid var(--line); background:rgba(255,255,255,.08); border-radius:999px; padding:4px 10px;
+    font-size:12px; cursor:pointer; }
+  .chip:hover{ background:rgba(255,255,255,.2); }
+  .chat-input{ display:flex; gap:8px; padding:10px 12px 12px; }
+  .chat-input input{ flex:1; min-width:0; border:1px solid var(--line); background:rgba(255,255,255,.1); color:#fff;
+    border-radius:999px; padding:9px 14px; font-size:13px; outline:none; }
+  .chat-input input::placeholder{ color:rgba(255,255,255,.45); }
+  .chat-input button{ border:none; border-radius:999px; padding:9px 16px; cursor:pointer; font-weight:700; font-size:13px;
+    background:linear-gradient(135deg, #ff9ec4, #9d8cff); color:#fff; }
+  .chat-input button:hover{ filter:brightness(1.08); }
+
+  /* ---------- 底部场景切换 ---------- */
+  .scene-bar{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:22; display:flex; gap:4px;
+    padding:5px; border-radius:999px; background:var(--glass); backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); }
+  .scene-btn{ border:none; background:transparent; padding:9px 16px; border-radius:999px; cursor:pointer;
+    font-size:13px; opacity:.78; transition:all .2s ease; white-space:nowrap; }
+  .scene-btn:hover{ opacity:1; }
+  .scene-btn.active{ background:rgba(255,255,255,.92); color:#2a2140; opacity:1; font-weight:700; }
+  .hint{ position:fixed; left:26px; bottom:86px; transform:none; z-index:21; font-size:12px; opacity:.72;
+    letter-spacing:.5px; pointer-events:none; text-shadow:0 1px 6px rgba(0,0,0,.6); white-space:nowrap; }
+
+  /* ---------- 加载遮罩 ---------- */
+  #loading{ position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; gap:14px; align-items:center;
+    justify-content:center; background:radial-gradient(circle at 50% 45%, #2a2148, #0d0b18 75%);
+    transition:opacity .6s ease; }
+  #loading.hide{ opacity:0; pointer-events:none; }
+  .loader{ width:44px; height:44px; border-radius:50%; border:3px solid rgba(255,255,255,.18);
+    border-top-color:var(--accent); animation:spin 1s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  #loading p{ margin:0; font-size:14px; opacity:.85; }
+  #loading .err{ color:#ffb3b3; font-size:13px; max-width:70%; text-align:center; }
+
+  /* ---------- 适配小屏笔记本 ---------- */
+  @media (max-height: 820px){
+    #waifu{ left:calc(50% - 220px); bottom:-4px; }
+    #live2d{ width:440px; height:440px; }
+    #pet-bubble{ left:calc(50% + 120px); bottom:calc(440px - 98px); }
+    .chat{ height:340px; bottom:84px; width:296px; }
+    .drawer{ width:330px; }
+  }
+  @media (max-width: 1100px){
+    .chat{ width:280px; right:14px; }
+    #waifu{ left:calc(50% - 270px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景双图层（交叉淡入） -->
+<div class="bg-layer" id="bgA"></div>
+<div class="bg-layer" id="bgB"></div>
+<div class="shade"></div>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <div class="brand">
+    <h1><i></i>Pio 的小屋</h1>
+    <p>Live2D 桌宠 · 87 套衣橱 · 本地离线</p>
+  </div>
+  <div class="clockbox">
+    <div class="time" id="clock-time">--:--</div>
+    <div class="date" id="clock-date">加载中…</div>
+  </div>
+</header>
+
+<!-- 气泡 -->
+<div id="pet-bubble"></div>
+
+<!-- 衣橱按钮 -->
+<button class="wardrobe-btn" id="wardrobe-btn"><span class="ico">👗</span>衣橱<em id="outfit-count">87 套</em></button>
+
+<!-- 衣橱抽屉 -->
+<section class="drawer" id="wardrobe" aria-label="衣橱">
+  <div class="drawer-head">
+    <h2>衣橱<small id="outfit-now">当前：默认常服</small></h2>
+    <button class="close-btn" id="wardrobe-close" title="关闭">✕</button>
+  </div>
+  <div class="drawer-tools">
+    <input class="search" id="outfit-search" placeholder="搜衣服，比如：女仆 / 和服 / 校服">
+    <button class="rand-btn" id="outfit-rand">🎲 随机换装</button>
+  </div>
+  <div class="outfit-grid" id="outfit-grid"></div>
+</section>
+
+<!-- 聊天面板 -->
+<aside class="chat" id="chat">
+  <div class="chat-head"><span>💬 和 Pio 说说话</span><small>本地规则回复 · 不联网</small></div>
+  <div class="chat-log" id="chat-log"></div>
+  <div class="chips" id="chat-chips">
+    <button class="chip">你好呀</button>
+    <button class="chip">换件衣服</button>
+    <button class="chip">换个房间</button>
+    <button class="chip">今天好累</button>
+    <button class="chip">晚安</button>
+  </div>
+  <div class="chat-input">
+    <input id="chat-text" maxlength="60" placeholder="说点什么…（回车发送）" autocomplete="off">
+    <button id="chat-send">发送</button>
+  </div>
+</aside>
+
+<!-- 底部场景 -->
+<div class="scene-bar" id="scene-bar">
+  <button class="scene-btn" data-scene="morning">🌅 清晨</button>
+  <button class="scene-btn" data-scene="dusk">🌆 黄昏</button>
+  <button class="scene-btn" data-scene="night">🌙 深夜</button>
+</div>
+<div class="hint">拖一拖她 · 点一下她会说话 · 快捷键 E 开衣橱</div>
+
+<!-- 加载遮罩 -->
+<div id="loading">
+  <div class="loader"></div>
+  <p>Pio 正在走进小屋…</p>
+  <div class="err" id="loading-err"></div>
+</div>
+
+<script>
+(async function () {
+  'use strict';
+
+  /* ============ 1. 基础工具 ============ */
+  const $ = (s, el = document) => el.querySelector(s);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const pad = n => String(n).padStart(2, '0');
+
+  /* ============ 2. 场景 ============ */
+  const SCENES = {
+    morning: { label: '清晨', bg: 'assets/bg-morning.jpg' },
+    dusk:    { label: '黄昏', bg: 'assets/bg-dusk.jpg' },
+    night:   { label: '深夜', bg: 'assets/bg-night.jpg' },
+  };
+  const bgLayers = [$('#bgA'), $('#bgB')];
+  let bgFront = 0, currentScene = 'dusk';
+
+  function showBg(key, instant) {
+    const sc = SCENES[key] || SCENES.dusk;
+    currentScene = key in SCENES ? key : 'dusk';
+    const back = bgLayers[1 - bgFront];
+    back.style.backgroundImage = `url("${sc.bg}")`;
+    if (instant) {
+      back.style.transition = 'none';
+      back.classList.add('show');
+      bgLayers[bgFront].classList.remove('show');
+      requestAnimationFrame(() => { back.style.transition = ''; });
+    } else {
+      back.classList.add('show');
+      bgLayers[bgFront].classList.remove('show');
+    }
+    bgFront = 1 - bgFront;
+    document.querySelectorAll('.scene-btn').forEach(b => b.classList.toggle('active', b.dataset.scene === currentScene));
+    localStorage.setItem('pio-scene', currentScene);
+  }
+  function defaultSceneByHour(h) {
+    if (h >= 6 && h < 16) return 'morning';
+    if (h >= 16 && h < 19) return 'dusk';
+    return 'night';
+  }
+  let initialScene = localStorage.getItem('pio-scene');
+  if (!(initialScene in SCENES)) initialScene = defaultSceneByHour(new Date().getHours());
+  showBg(initialScene, true);
+  // 预加载其余背景
+  Object.values(SCENES).forEach(sc => { const img = new Image(); img.src = sc.bg; });
+
+  document.querySelectorAll('.scene-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.scene === currentScene) return;
+      showBg(btn.dataset.scene);
+      showBubble(`切换到「${SCENES[btn.dataset.scene].label}」啦，换个心情～`);
+    });
+  });
+
+  /* ============ 3. 时钟与问候 ============ */
+  const WEEK = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  function tickClock() {
+    const d = new Date();
+    $('#clock-time').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    $('#clock-date').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${WEEK[d.getDay()]}`;
+  }
+  tickClock(); setInterval(tickClock, 15000);
+
+  function greetingByHour(h) {
+    if (h < 5) return '夜深啦，还在忙吗？';
+    if (h < 11) return '早上好～今天也要元气满满！';
+    if (h < 14) return '中午好～记得好好吃饭哦。';
+    if (h < 18) return '下午好～要不要歇一会儿？';
+    if (h < 22) return '晚上好～今天过得怎么样？';
+    return '很晚了，早点休息呀。';
+  }
+
+  /* ============ 4. 气泡 ============ */
+  let bubbleTimer = null, lastInteract = Date.now();
+  function showBubble(text, ms = 5200) {
+    const bubble = $('#pet-bubble');
+    if (!bubble || !text) return;
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+  const TAP_LINES = ['嗯？叫我吗？', '诶嘿～', '今天也要好好的哦。', '摸摸头可以，别太久哦～', '我一直都在这里呀。', '这套衣服穿着舒服吗？'];
+  const AMBIENT_LINES = ['今天也要开心呀～', '我一直在小屋里等你哦。', '要不要帮我换件新衣服？', '累了就歇一会儿吧。', '窗外的景色今天也很好看呢。'];
+  setInterval(() => {
+    if (Date.now() - lastInteract > 32000) { showBubble(pick(AMBIENT_LINES && AMBIENT_LINES)); lastInteract = Date.now(); }
+  }, 8000);
+
+  /* ============ 5. 衣橱数据 ============ */
+  let outfits = [];
+  let currentIndex = 6; // 默认常服
+  try {
+    outfits = await fetch('outfits.json').then(r => r.json());
+  } catch (e) { outfits = []; }
+
+  if (localStorage.getItem('modelTexturesId') === null) localStorage.setItem('modelTexturesId', '6');
+  localStorage.setItem('modelId', '0');
+  const savedIdx = parseInt(localStorage.getItem('modelTexturesId'), 10);
+  currentIndex = outfits.some(o => o.i === savedIdx) ? savedIdx : (outfits[0] ? outfits[0].i : 0);
+  const currentOutfit = outfits.find(o => o.i === currentIndex) || { name: '默认小魔女', i: currentIndex };
+
+  function switchOutfit(i) {
+    if (i === currentIndex) { showBubble(`已经穿着「${currentOutfit.name}」啦～`); return; }
+    const target = outfits.find(o => o.i === i);
+    sessionStorage.setItem('pio-justSwitched', target ? target.name : '');
+    localStorage.setItem('modelTexturesId', String(i));
+    localStorage.setItem('modelId', '0');
+    location.reload();
+  }
+
+  // 渲染衣橱
+  const grid = $('#outfit-grid');
+  const searchInput = $('#outfit-search');
+  function renderOutfits(filter = '') {
+    const q = filter.trim().toLowerCase();
+    grid.innerHTML = '';
+    outfits.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'outfit' + (o.i === currentIndex ? ' active' : '');
+      b.dataset.name = o.name.toLowerCase();
+      b.innerHTML = `<b>${o.name}</b><span>#${String(o.i).padStart(2, '0')}${o.i === currentIndex ? ' · 穿着中' : ''}</span>`;
+      if (q && !b.dataset.name.includes(q)) b.classList.add('hide');
+      b.addEventListener('click', () => switchOutfit(o.i));
+      grid.appendChild(b);
+    });
+  }
+  renderOutfits();
+  $('#outfit-count').textContent = `${outfits.length} 套`;
+  $('#outfit-now').textContent = `当前：${currentOutfit.name}`;
+  searchInput.addEventListener('input', () => renderOutfits(searchInput.value));
+
+  const drawer = $('#wardrobe');
+  const toggleDrawer = force => {
+    const open = typeof force === 'boolean' ? force : !drawer.classList.contains('open');
+    drawer.classList.toggle('open', open);
+  };
+  $('#wardrobe-btn').addEventListener('click', () => toggleDrawer());
+  $('#wardrobe-close').addEventListener('click', () => toggleDrawer(false));
+  $('#outfit-rand').addEventListener('click', () => {
+    if (outfits.length < 2) return;
+    let next; do { next = pick(outfits).i; } while (next === currentIndex);
+    switchOutfit(next);
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'e' && document.activeElement.tagName !== 'INPUT') toggleDrawer();
+  });
+  drawer.addEventListener('click', e => { if (e.target === drawer) toggleDrawer(false); });
+
+  /* ============ 6. 聊天（本地规则） ============ */
+  const logEl = $('#chat-log');
+  let history = [];
+  try { history = JSON.parse(sessionStorage.getItem('pio-chat') || '[]'); } catch (e) { history = []; }
+  function saveHistory() { sessionStorage.setItem('pio-chat', JSON.stringify(history.slice(-40))); }
+  function addMsg(who, text) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + who;
+    d.textContent = text;
+    logEl.appendChild(d);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  history.forEach(m => addMsg(m.who, m.text));
+
+  const RULES = [
+    { re: /(你好|嗨|hi|hello|哈喽)/i, reply: ['你好呀～今天想一起做点什么？', '嗨嗨～见到你真好。'] },
+    { re: /(晚安|睡了|睡觉)/, reply: ['晚安～记得关灯，明天也要元气满满哦。', '晚安，做个好梦。'] },
+    { re: /(早安|早上好|起床)/, reply: ['早安！新的一天，先伸个懒腰吧～', '早上好～今天也慢慢加油。'] },
+    { re: /(累|烦|难过|压力|不想上班|焦虑|崩溃)/, reply: ['辛苦啦……先喝口水，慢慢来，我陪着你。', '没关系的，今天做不完的事，明天再说。'] },
+    { re: /(喜欢|可爱|漂亮|好看|真棒)/, reply: ['诶嘿嘿，被夸了……好开心。', '真的吗？那我今天要更努力地可爱一点！'] },
+    { re: /(吃|饭|饿|外卖)/, reply: ['记得按时吃饭呀，别只喝咖啡。', '饿了就去吃点热的，我在这儿等你回来。'] },
+    { re: /(谢谢|感谢)/, reply: ['不客气～', '跟我还客气什么呀。'] },
+    { re: /(笑话|讲个故事|无聊)/, reply: ['从前有只小猫，它不会喵，只会说“今天也要开心”。……冷吗？嘿嘿。', '为什么企鹅不怕冷？因为它穿的是“羽”绒服呀。'] },
+    { re: /(名字|你是谁)/, reply: ['我是 Pio，住在这间小屋里陪你的 Live2D 桌宠～'] },
+  ];
+  function computeReply(text) {
+    if (/(换衣|换装|换件|衣服|穿搭|衣橱)/.test(text)) {
+      return { text: '好呀好呀！试试另一套吧～', action: 'outfit' };
+    }
+    if (/(场景|房间|换房间|背景|换个地方)/.test(text)) {
+      return { text: '换个房间换个心情～', action: 'scene' };
+    }
+    for (const r of RULES) if (r.re.test(text)) return { text: pick(r.reply) };
+    return { text: pick(['嗯嗯，我在听呢。', '原来是这样呀。', '然后呢然后呢？', '我记住啦。', '嘿嘿，跟你聊天真开心。']) };
+  }
+  function sendChat(text) {
+    text = text.trim();
+    if (!text) return;
+    lastInteract = Date.now();
+    history.push({ who: 'me', text }); addMsg('me', text); saveHistory();
+    const rep = computeReply(text);
+    setTimeout(() => {
+      history.push({ who: 'pet', text: rep.text }); addMsg('pet', rep.text); saveHistory();
+      showBubble(rep.text);
+      if (rep.action === 'outfit' && outfits.length > 1) {
+        setTimeout(() => {
+          let next; do { next = pick(outfits).i; } while (next === currentIndex);
+          switchOutfit(next);
+        }, 1100);
+      } else if (rep.action === 'scene') {
+        setTimeout(() => {
+          const keys = Object.keys(SCENES);
+          showBg(keys[(keys.indexOf(currentScene) + 1) % keys.length]);
+        }, 900);
+      }
+    }, 420);
+  }
+  $('#chat-send').addEventListener('click', () => {
+    const input = $('#chat-text');
+    sendChat(input.value); input.value = ''; input.focus();
+  });
+  $('#chat-text').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#chat-send').click(); }
+  });
+  $('#chat-chips').addEventListener('click', e => {
+    if (e.target.classList.contains('chip')) sendChat(e.target.textContent);
+  });
+
+  /* ============ 7. 启动 Live2D Widget ============ */
+  const loading = $('#loading');
+  try {
+    await import('./dist/waifu-tips.js');
+    if (typeof window.initWidget !== 'function') throw new Error('initWidget 未加载');
+    const base = new URL('./', location.href).href;
+    await window.initWidget({
+      waifuPath: base + 'dist/waifu-tips.json',
+      cdnPath: base,
+      cubism2Path: base + 'dist/live2d.min.js',
+      tools: [],
+      drag: true,
+      modelId: 0,
+      modelTexturesId: currentIndex,
+      logLevel: 'error',
+    });
+
+    const canvas = $('#live2d');
+    if (canvas) {
+      let downX = 0, downY = 0, downT = 0;
+      canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; downT = Date.now(); });
+      canvas.addEventListener('pointerup', e => {
+        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (moved < 6 && Date.now() - downT < 500) {
+          lastInteract = Date.now();
+          showBubble(pick(TAP_LINES));
+        }
+      });
+    }
+
+    loading.classList.add('hide');
+    setTimeout(() => loading.remove(), 700);
+
+    const justSwitched = sessionStorage.getItem('pio-justSwitched');
+    if (justSwitched !== null) {
+      sessionStorage.removeItem('pio-justSwitched');
+      showBubble(`换好啦～这套「${justSwitched}」好看吗？`, 5000);
+    } else {
+      showBubble(greetingByHour(new Date().getHours()) + ` 今天穿的是「${currentOutfit.name}」。`, 6500);
+    }
+  } catch (err) {
+    console.error('Live2D init failed:', err);
+    $('#loading-err').textContent = 'Live2D 加载失败：' + (err && err.message ? err.message : err) + '（请确认是用「启动.bat」或本地服务器打开的页面）';
+  }
+})();
+</script>
+</body>
+</html>

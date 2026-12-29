@@ -1,0 +1,437 @@
+[
+ {
+  "i": 6,
+  "key": "default-costume",
+  "name": "默认小魔女"
+ },
+ {
+  "i": 34,
+  "key": "overalls-costume-white",
+  "name": "白色背带裤"
+ },
+ {
+  "i": 82,
+  "key": "winter-coat-costume-white",
+  "name": "白色冬大衣"
+ },
+ {
+  "i": 80,
+  "key": "winter-coat-2017-costume-white",
+  "name": "白色冬大衣2017"
+ },
+ {
+  "i": 83,
+  "key": "winter-costume-white",
+  "name": "白色冬装"
+ },
+ {
+  "i": 23,
+  "key": "hanbok-costume",
+  "name": "白色韩服"
+ },
+ {
+  "i": 8,
+  "key": "dress-costume",
+  "name": "白色连衣裙"
+ },
+ {
+  "i": 85,
+  "key": "witch-costume-white",
+  "name": "白色魔女"
+ },
+ {
+  "i": 45,
+  "key": "sailor-costume",
+  "name": "白色水手服"
+ },
+ {
+  "i": 71,
+  "key": "summer-dress-costume-white",
+  "name": "白色夏裙"
+ },
+ {
+  "i": 68,
+  "key": "sukumizu-costume-white",
+  "name": "白水手泳装"
+ },
+ {
+  "i": 9,
+  "key": "elementary-school-costume-navy",
+  "name": "藏青水手小学生"
+ },
+ {
+  "i": 25,
+  "key": "kids-costume-navy",
+  "name": "藏青童装"
+ },
+ {
+  "i": 46,
+  "key": "sakura-costume-navy",
+  "name": "藏青樱花和服"
+ },
+ {
+  "i": 72,
+  "key": "swimsuit-2017-costume-navy",
+  "name": "藏青泳装2017"
+ },
+ {
+  "i": 60,
+  "key": "sinsiroad-shop-costume-senior",
+  "name": "店员制服·学姐"
+ },
+ {
+  "i": 59,
+  "key": "sinsiroad-shop-costume-junior",
+  "name": "店员制服·学妹"
+ },
+ {
+  "i": 81,
+  "key": "winter-coat-costume-pink",
+  "name": "粉色冬大衣"
+ },
+ {
+  "i": 19,
+  "key": "hanbok-costume-pink",
+  "name": "粉色韩服"
+ },
+ {
+  "i": 40,
+  "key": "qipao-costume-pink",
+  "name": "粉色旗袍"
+ },
+ {
+  "i": 78,
+  "key": "valentine-costume-pink",
+  "name": "粉色情人节"
+ },
+ {
+  "i": 36,
+  "key": "pajamas-costume-pink",
+  "name": "粉色睡衣"
+ },
+ {
+  "i": 57,
+  "key": "shaman-costume-black",
+  "name": "黑色萨满装"
+ },
+ {
+  "i": 44,
+  "key": "sailor-costume-black",
+  "name": "黑色水手服"
+ },
+ {
+  "i": 62,
+  "key": "sporty-hood-costume-black",
+  "name": "黑色运动卫衣"
+ },
+ {
+  "i": 31,
+  "key": "night-witch-costume-black",
+  "name": "黑夜魔女·黑"
+ },
+ {
+  "i": 32,
+  "key": "night-witch-costume-gray",
+  "name": "黑夜魔女·灰"
+ },
+ {
+  "i": 84,
+  "key": "winter-costume",
+  "name": "红色冬装"
+ },
+ {
+  "i": 42,
+  "key": "ribbon-dress-costume-red",
+  "name": "红色缎带裙"
+ },
+ {
+  "i": 75,
+  "key": "turtleneck-costume-red",
+  "name": "红色高领毛衣"
+ },
+ {
+  "i": 20,
+  "key": "hanbok-costume-red",
+  "name": "红色韩服"
+ },
+ {
+  "i": 16,
+  "key": "frill-blouse-costume-red",
+  "name": "红色荷叶衬衫"
+ },
+ {
+  "i": 27,
+  "key": "maid-costume-red",
+  "name": "红色女仆"
+ },
+ {
+  "i": 41,
+  "key": "qipao-costume-red",
+  "name": "红色旗袍"
+ },
+ {
+  "i": 55,
+  "key": "sfc-uniform-costume-red",
+  "name": "红色社团制服"
+ },
+ {
+  "i": 53,
+  "key": "school-costume-red",
+  "name": "红色校服"
+ },
+ {
+  "i": 73,
+  "key": "swimsuit-2017-costume-red",
+  "name": "红色泳装2017"
+ },
+ {
+  "i": 43,
+  "key": "ribbon-dress-costume-yellow",
+  "name": "黄色缎带裙"
+ },
+ {
+  "i": 22,
+  "key": "hanbok-costume-yellow",
+  "name": "黄色韩服"
+ },
+ {
+  "i": 56,
+  "key": "sfc-uniform-costume-yellow",
+  "name": "黄色社团制服"
+ },
+ {
+  "i": 52,
+  "key": "school-2017-costume-yellow",
+  "name": "黄色校服2017"
+ },
+ {
+  "i": 51,
+  "key": "school-2017-costume-gray",
+  "name": "灰色校服2017"
+ },
+ {
+  "i": 35,
+  "key": "overalls-costume",
+  "name": "经典背带裤"
+ },
+ {
+  "i": 86,
+  "key": "witch-costume",
+  "name": "经典魔女"
+ },
+ {
+  "i": 28,
+  "key": "maid-costume",
+  "name": "经典女仆"
+ },
+ {
+  "i": 49,
+  "key": "santa-costume",
+  "name": "经典圣诞装"
+ },
+ {
+  "i": 37,
+  "key": "pajamas-costume",
+  "name": "经典睡衣"
+ },
+ {
+  "i": 54,
+  "key": "school-costume",
+  "name": "经典校服"
+ },
+ {
+  "i": 58,
+  "key": "shaman-costume-blue",
+  "name": "蓝色萨满装"
+ },
+ {
+  "i": 70,
+  "key": "summer-dress-costume-blue",
+  "name": "蓝色夏裙"
+ },
+ {
+  "i": 63,
+  "key": "sporty-hood-costume-blue",
+  "name": "蓝色运动卫衣"
+ },
+ {
+  "i": 15,
+  "key": "frill-blouse-costume-green",
+  "name": "绿色荷叶衬衫"
+ },
+ {
+  "i": 13,
+  "key": "frill-bikini-costume-green",
+  "name": "绿色荷叶泳装"
+ },
+ {
+  "i": 48,
+  "key": "santa-costume-green",
+  "name": "绿色圣诞装"
+ },
+ {
+  "i": 76,
+  "key": "turtleneck-costume",
+  "name": "米白高领毛衣"
+ },
+ {
+  "i": 11,
+  "key": "fall-dress-costume-beige",
+  "name": "米色秋装"
+ },
+ {
+  "i": 5,
+  "key": "cake-costume-cream",
+  "name": "奶油蛋糕裙"
+ },
+ {
+  "i": 61,
+  "key": "sorceress-costume",
+  "name": "女术士袍"
+ },
+ {
+  "i": 4,
+  "key": "cake-costume-choco",
+  "name": "巧克力蛋糕裙"
+ },
+ {
+  "i": 50,
+  "key": "sarori-costume",
+  "name": "沙罗莉制服"
+ },
+ {
+  "i": 10,
+  "key": "elementary-school-costume",
+  "name": "水手小学生"
+ },
+ {
+  "i": 69,
+  "key": "sukumizu-costume",
+  "name": "水手泳装"
+ },
+ {
+  "i": 74,
+  "key": "tirami1-costume",
+  "name": "提拉米苏甜点装"
+ },
+ {
+  "i": 21,
+  "key": "hanbok-costume-skyblue",
+  "name": "天蓝韩服"
+ },
+ {
+  "i": 26,
+  "key": "kids-costume",
+  "name": "童装"
+ },
+ {
+  "i": 3,
+  "key": "bunny-girl-costume",
+  "name": "兔女郎·黑"
+ },
+ {
+  "i": 2,
+  "key": "bunny-girl-costume-red",
+  "name": "兔女郎·红"
+ },
+ {
+  "i": 18,
+  "key": "halloween-costume",
+  "name": "万圣节小魔女"
+ },
+ {
+  "i": 1,
+  "key": "animal-costume",
+  "name": "小动物连体衣"
+ },
+ {
+  "i": 66,
+  "key": "succubus-costume-black",
+  "name": "小恶魔·黑"
+ },
+ {
+  "i": 67,
+  "key": "succubus-costume-red",
+  "name": "小恶魔·红"
+ },
+ {
+  "i": 0,
+  "key": "animal-costume-racoon",
+  "name": "小浣熊连体衣"
+ },
+ {
+  "i": 29,
+  "key": "new2015-costume-pajamas",
+  "name": "新年版睡衣"
+ },
+ {
+  "i": 30,
+  "key": "new2015-costume",
+  "name": "新年和服"
+ },
+ {
+  "i": 33,
+  "key": "nightsky-costume",
+  "name": "星空裙"
+ },
+ {
+  "i": 65,
+  "key": "star-witch-costume",
+  "name": "星之魔女"
+ },
+ {
+  "i": 64,
+  "key": "star-witch-costume-brown",
+  "name": "星之魔女·棕"
+ },
+ {
+  "i": 47,
+  "key": "sakura-costume",
+  "name": "樱花和服"
+ },
+ {
+  "i": 17,
+  "key": "furisode-costume",
+  "name": "振袖和服"
+ },
+ {
+  "i": 24,
+  "key": "healer-costume",
+  "name": "治愈师袍"
+ },
+ {
+  "i": 14,
+  "key": "frill-bikini-costume-purple",
+  "name": "紫色荷叶泳装"
+ },
+ {
+  "i": 39,
+  "key": "party-dress-costume-purple",
+  "name": "紫色晚礼服"
+ },
+ {
+  "i": 79,
+  "key": "winter-coat-2017-costume-brown",
+  "name": "棕色冬大衣2017"
+ },
+ {
+  "i": 7,
+  "key": "dress-costume-brown",
+  "name": "棕色连衣裙"
+ },
+ {
+  "i": 77,
+  "key": "valentine-costume-brown",
+  "name": "棕色情人节"
+ },
+ {
+  "i": 12,
+  "key": "fall-dress-costume-brown",
+  "name": "棕色秋装"
+ },
+ {
+  "i": 38,
+  "key": "party-dress-costume-brown",
+  "name": "棕色晚礼服"
+ }
+]
