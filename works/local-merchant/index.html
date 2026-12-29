@@ -245,7 +245,7 @@
       <div><b>街坊掌柜</b><small>本地商家经营台 · DEMO</small></div>
     </div>
     <div class="shop-tag">
-      <b id="side-shop">阿福面馆 · 厦门思明店</b>
+      <b id="side-shop">阿福面馆 · 示例店</b>
       <span>餐饮门店演示 · 数据存本机</span>
     </div>
     <nav class="nav" id="nav"></nav>
@@ -348,7 +348,7 @@
     const now = new Date();
     for(let i=6;i>=1;i--){ const d=new Date(now.getFullYear(), now.getMonth(), now.getDate()-i); hist.push({date:(d.getMonth()+1)+'/'+d.getDate(), revenue:base[6-i], orders:Math.round(base[6-i]/22)}); }
     return {
-      shop:{ name:'阿福面馆 · 厦门思明店', open:true, target:1500 },
+      shop:{ name:'阿福面馆 · 示例店', open:true, target:1500 },
       seq: 1008,
       orders, history: hist,
       tables: TABLE_DEFS.map(([id,seats],i)=>({id, seats, status: (id==='A1'||id==='A2'||id==='A4'||id==='B1')?'busy':(id==='A5'?'booked':'free')})),
