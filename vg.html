@@ -218,6 +218,25 @@
   .lb{position:fixed;inset:0;z-index:200;background:rgba(3,10,20,.93);display:flex;align-items:center;justify-content:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .25s;cursor:zoom-out}
   .lb.show{opacity:1;pointer-events:auto}
   .lb img{max-width:94vw;max-height:92vh;border:10px solid #8b6026;outline:2px solid #e6bb61;outline-offset:-13px;box-shadow:0 30px 80px rgba(0,0,0,.8);background:#f5ecd6}
+
+  /* 单列紧凑视频列表（一弧主卡之后的次要作品） */
+  .vrows{display:grid;gap:16px}
+  .vrow{position:relative;display:grid;grid-template-columns:288px 1fr;background:linear-gradient(180deg,#f7eed8,#ecdab5);border:1px solid #c9a86a;border-radius:4px;overflow:hidden;box-shadow:0 10px 24px rgba(60,35,10,.16)}
+  .vrow .vthumb{background:#0a1a2e;border-right:5px solid #8b6026;display:flex;align-items:center;justify-content:center}
+  .vrow .vthumb video{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;border:0;background:#0a1a2e}
+  .vrow .vbody{padding:15px 22px 16px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+  .vrow h4{font-family:var(--serif);font-size:19px;line-height:1.4;color:#15243a;letter-spacing:.02em}
+  .vrow .sub{font-size:12px;color:#7a5420;margin-top:5px;letter-spacing:.02em;font-weight:700}
+  .vrow .desc{font-size:13.5px;color:#3e3a31;margin-top:8px;line-height:1.75}
+  .vrow .tags{margin-top:10px}
+  @media(max-width:760px){.vrow{grid-template-columns:1fr}.vrow .vthumb{border-right:0;border-bottom:5px solid #8b6026}.vrow .vbody{padding:14px 18px 16px}}
+
+  /* 网页作品：像素种田小游戏 横幅卡 */
+  .card.webfeat{grid-column:1/-1;display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch}
+  .card.webfeat .shot{height:auto;min-height:300px;border-bottom:0;border-right:1px solid rgba(128,128,128,.3);background:#1a1622;cursor:default}
+  .card.webfeat .shot img{width:100%;height:100%;object-fit:cover;object-position:center}
+  .card.webfeat .body{display:flex;flex-direction:column;justify-content:center}
+  @media(max-width:900px){.card.webfeat{grid-template-columns:1fr}.card.webfeat .shot{border-right:0;border-bottom:1px solid rgba(128,128,128,.3);min-height:0;aspect-ratio:16/10}}
 </style>
 </head>
 <body id="top">
@@ -318,7 +337,7 @@
         <h2>AI 视频与<em>代码动效</em></h2>
         <p>从脚本、分镜、提示词到逐帧渲染、配乐与混音，一个人跑完整条链路。视频直接点开就能播。</p>
       </div>
-      <div class="num">5 PROJECTS · 7 VIDEOS</div>
+      <div class="num">6 PROJECTS · 8 VIDEOS</div>
     </div>
     <div class="divider"><i>✦</i></div>
     <div class="stack">
@@ -332,35 +351,44 @@
         </div>
       </article>
 
-      <article class="card reveal">
-        <div class="vm"><video controls playsinline preload="metadata" poster="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FlflbahRPoZRDFxbSBxcmtydnwb" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vru8bczURoU24qxOpQCcQ9sfn3e"></video></div>
-        <div class="body">
-          <h3>《二十四帧》：每一秒，都是 24 张静止的画</h3>
-          <div class="sub">代码动效短片 · 1920×1080 · 24fps · 48.6 秒 / 1166 帧 · 0 个实拍镜头</div>
-          <p class="desc">一个人跑完整条链路：选题与资料核查 → 脚本 → 13 段旁白（AI 语音合成）→ Canvas 2D + Remotion 逐帧画面 → numpy 代码合成配乐与音效 → 混音母带。用六段结构讲清楚 24 帧/秒从哪来、动画节奏怎么选。</p>
-          <div class="tags"><span class="tg g">Remotion 代码动效</span><span class="tg">Canvas 2D 逐帧</span><span class="tg o">数据叙事</span><span class="tg n">代码合成配乐 · AI 旁白</span></div>
-        </div>
-      </article>
-
-      <article class="card reveal vert">
-        <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-abyss-poster.jpg" src="assets/ai-abyss.mp4"></video></div>
-        <div class="body">
-          <h3>《渊 · 一万米》ABYSS · 10,994 M</h3>
-          <div class="sub">纸本水彩 × 中国水墨 × 2.5D 遥测界面 · 1920×1080 横屏 16:9 · 30fps · 15 秒 / 450 帧 · 纯 Canvas 2D 代码 · 零外部图片</div>
-          <p class="desc">在等轴 2.5D 微缩海洋柱的基础上，全片用 Canvas 2D 纯代码重绘成一张「纸本水彩 × 中国水墨」的深渊图版：米色水彩纸纹与撕边纸带、墨字排版与朱印，中央墨海中的五层地层以水彩晕染、湿边颗粒与手绘抖动墨线呈现；墨溅印章完成四幕转场，巨鲸墨影与鱼群在墨海中游弋。后段三块深潜遥测面板（主遥测 / 声呐 / 探针）以真实透视翘曲绕轴摆动完成 2.5D 运镜，标注 0→10,994 米数据（1,100 大气压、10,214 m 实时读数）。零外部图片、零引擎素材，逐帧渲染 450 帧（1920×1080 / 30fps），配乐沿用 SeedMusic 极简氛围纯音乐。</p>
-          <div class="tags"><span class="tg g">纯 Canvas 2D 代码</span><span class="tg">水彩手绘 × 水墨</span><span class="tg o">2.5D 界面运镜</span><span class="tg n">15s · 450 帧 · 零图片</span></div>
-        </div>
-      </article>
-
-      <article class="card reveal">
-        <div class="vm"><video controls playsinline preload="metadata" poster="assets/ai-bf-2.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MvRVbaOrWopnfuxYAg2cUJAnnMf"></video></div>
-        <div class="body">
-          <h3>《ai-breakdown》30 秒横屏解说</h3>
-          <div class="sub">1920×1080 · 30fps · 30 秒 · 代码动效（Remotion）</div>
-          <p class="desc">用线框、向量、点阵动效讲清「骨骼结构 ≠ 像素统计」—— 大模型为什么「不懂空间」。</p>
-          <div class="tags"><span class="tg g">Remotion</span><span class="tg o">知识解说</span></div>
-        </div>
-      </article>
+      <div class="vrows">
+        <article class="vrow reveal">
+          <div class="vthumb"><video controls playsinline preload="metadata" poster="assets/ai-pixel-poster.jpg" src="assets/ai-pixel.mp4"></video></div>
+          <div class="vbody">
+            <h4>《AI 娘的田园生活》CLAUDE'S COZY FARM · 像素小剧场</h4>
+            <div class="sub">像素 RPG 小剧场 · 640×360 原生像素画布 · 1920×1080 · 30fps · 50 秒 / 1500 帧 · 纯代码 Canvas + 原创配乐</div>
+            <p class="desc">把 Claude / 小鲸（DeepSeek）/ 小白（ChatGPT）/ 小紫（Gemini）四位 AI 娘做成 640×360 像素 RPG 小剧场：标题画面 → 起床 → 今日待办（把「别想太多」划掉）→ 浇水摘番茄 → 喂鸡「先有鸡，还是先有蛋？」→ 河边钓鱼钓到小鲸 → 番茄炖菜忘了放盐 → 夜宴四人举杯「那再种一季番茄！」→ DAY 1 CLEAR 结算。56px 高清描边像素立绘逐场景重排，对话框、心情/金币 HUD、昼夜光色与花瓣粒子全部由 Canvas 逐帧绘制。</p>
+            <div class="tags"><span class="tg g">纯代码 Canvas</span><span class="tg">像素 RPG 立绘</span><span class="tg o">原创配乐</span><span class="tg n">50s · 1500 帧</span></div>
+          </div>
+        </article>
+        <article class="vrow reveal">
+          <div class="vthumb"><video controls playsinline preload="metadata" poster="assets/ai-abyss-poster.jpg" src="assets/ai-abyss.mp4"></video></div>
+          <div class="vbody">
+            <h4>《渊 · 一万米》ABYSS · 10,994 M</h4>
+            <div class="sub">纸本水彩 × 中国水墨 × 2.5D 遥测界面 · 1920×1080 · 30fps · 15 秒 / 450 帧 · 纯 Canvas 2D · 零外部图片</div>
+            <p class="desc">在等轴 2.5D 微缩海洋柱基础上，用 Canvas 2D 重绘成「纸本水彩 × 中国水墨」的深渊图版：米色水彩纸纹与撕边纸带、墨海五层地层、巨鲸墨影与鱼群，墨溅印章转场；后段三块深潜遥测面板以透视翘曲绕轴摆动完成 2.5D 运镜，标注 0→10,994 米数据。</p>
+            <div class="tags"><span class="tg g">纯 Canvas 2D</span><span class="tg">水彩手绘 × 水墨</span><span class="tg o">2.5D 界面运镜</span><span class="tg n">15s · 450 帧</span></div>
+          </div>
+        </article>
+        <article class="vrow reveal">
+          <div class="vthumb"><video controls playsinline preload="metadata" poster="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FlflbahRPoZRDFxbSBxcmtydnwb" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vru8bczURoU24qxOpQCcQ9sfn3e"></video></div>
+          <div class="vbody">
+            <h4>《二十四帧》：每一秒，都是 24 张静止的画</h4>
+            <div class="sub">代码动效短片 · 1920×1080 · 24fps · 48.6 秒 / 1166 帧 · 0 个实拍镜头</div>
+            <p class="desc">一个人跑完整条链路：选题与资料核查 → 脚本 → 13 段旁白（AI 语音合成）→ Canvas 2D + Remotion 逐帧画面 → numpy 代码合成配乐与音效 → 混音母带。用六段结构讲清楚 24 帧/秒从哪来、动画节奏怎么选。</p>
+            <div class="tags"><span class="tg g">Remotion 代码动效</span><span class="tg">Canvas 2D 逐帧</span><span class="tg o">数据叙事</span><span class="tg n">代码合成配乐 · AI 旁白</span></div>
+          </div>
+        </article>
+        <article class="vrow reveal">
+          <div class="vthumb"><video controls playsinline preload="metadata" poster="assets/ai-bf-2.jpg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MvRVbaOrWopnfuxYAg2cUJAnnMf"></video></div>
+          <div class="vbody">
+            <h4>《ai-breakdown》30 秒横屏解说</h4>
+            <div class="sub">1920×1080 · 30fps · 30 秒 · 代码动效（Remotion）</div>
+            <p class="desc">用线框、向量、点阵动效讲清「骨骼结构 ≠ 像素统计」—— 大模型为什么「不懂空间」。</p>
+            <div class="tags"><span class="tg g">Remotion</span><span class="tg o">知识解说</span></div>
+          </div>
+        </article>
+      </div>
 
       <article class="card reveal">
         <div class="vs">
@@ -375,6 +403,7 @@
           <div class="tags"><span class="tg">可灵 4.5</span><span class="tg o">海螺 MiniMax</span><span class="tg n">提示词 · 分镜</span></div>
         </div>
       </article>
+
     </div>
   </div>
 </section>
@@ -415,7 +444,7 @@
         <h2>网页作品：会设计，也会把设计<em>做成网页</em></h2>
         <p>纯 HTML / CSS / JavaScript 手写，本地素材，无外部依赖 —— 每个案例都可以点开直接玩。</p>
       </div>
-      <div class="num">6 WORKS · LIVE DEMO</div>
+      <div class="num">7 WORKS · LIVE DEMO</div>
     </div>
     <div class="divider"><i>✦</i></div>
     <div class="web-hero reveal">
@@ -439,6 +468,17 @@
       </article>
     </div>
     <div class="web-grid">
+      <div class="card reveal webfeat">
+        <div class="shot"><img src="assets/web-farm.png" alt="《田园物语》像素种田小游戏"></div>
+        <div class="body">
+          <h3>《田园物语》像素种田小游戏 · 网页直接玩</h3>
+          <div class="sub">单文件 HTML5 Canvas · 59KB · 零依赖离线可玩 · 开源素材 Kenney Tiny Farm（CC0）</div>
+          <p class="desc">牧场物语式种田循环：锄地 → 播种 → 浇水 → 睡觉 → 成长 → 收获 → 出货箱卖钱 → 种子摊进货；还有喂鸡捡蛋、体力条、昼夜与雨天、新手任务与 1000G 目标、存档续玩；桌面键盘与手机触屏两套操作。</p>
+          <div class="tags"><span class="tg">HTML5 Canvas</span><span class="tg g">单文件离线</span><span class="tg o">可存档 · 手机触屏</span></div>
+          <a class="demo-link" href="works/farm.html" target="_blank" rel="noopener">打开试玩 ↗</a>
+        </div>
+      </div>
+
       <article class="card reveal">
         <div class="shot"><img src="assets/web-valuation.png" alt="宽基指数估值看板"></div>
         <div class="body">
